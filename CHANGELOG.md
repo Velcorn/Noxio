@@ -3,6 +3,18 @@
 Noxio versions follow major.minor.patch: a minor version has new features or changes how the app looks or
 behaves, a patch version only fixes things. Auxio's own history is in its repository.
 
+## v1.32.2
+
+## What's Improved
+- The library loads faster from the cache, and long queues start faster
+- Saving or sharing a stats image no longer holds up the screen while the image is written
+
+## What's Fixed
+- ReplayGain now follows the song that is actually playing, so the volume no longer lags behind at song changes
+- Playlists whose M3U file has encoded paths (such as `%20` for spaces) import correctly
+- Exporting a playlist no longer crashes when the device has no file picker
+- Song and album titles that a tag editor stored as several values are no longer cut down to the first one
+
 ## v1.32.1
 
 ## What's Fixed
