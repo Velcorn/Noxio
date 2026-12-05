@@ -6,6 +6,7 @@ Noxio is a fork of Auxio (Android music player, Kotlin, Media3). Added features:
 - A Windows build is not supported. Use Linux, macOS or WSL with JDK 21, NDK `28.2.13676358`, cmake, ninja and the git submodules (`git submodule update --init --recursive`).
 - On Windows, build from a Linux-native clone inside WSL (for example `~/noxio`), not from the Windows checkout: its CRLF line endings break `gradlew` and the Media3 scripts, and `/mnt/d` is slow. Set `core.autocrlf false` in WSL.
 - `./gradlew assembleDebug` must stay green. `./gradlew installDebug` installs on a connected device.
+- If you start the emulator (e.g. for screenshots), stop it when done: `adb emu kill`, then check `pgrep -f qemu-system`. It uses about 3 of the 8 CPU cores and slows other work on this machine.
 - `./gradlew spotlessApply` before every commit; CI checks formatting.
 
 ## Tests
