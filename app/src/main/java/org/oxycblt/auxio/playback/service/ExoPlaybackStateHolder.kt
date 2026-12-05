@@ -412,7 +412,7 @@ class ExoPlaybackStateHolder(
         playbackFailures.reset()
         parent = command.parent
         player.shuffleModeEnabled = command.shuffled
-        player.setMediaItems(command.queue.map { it.buildMediaItem() })
+        player.setMediaItems(command.queue.map { it.buildMediaItem(command.parent) })
         val startIndex =
             command.song
                 ?.let { command.queue.indexOf(it) }
@@ -520,7 +520,7 @@ class ExoPlaybackStateHolder(
 
     override fun playNext(songs: List<Song>, ack: StateAck.PlayNext) {
         if (player.mediaItemCount == 0) {
-            player.addMediaItems(songs.map { it.buildMediaItem() })
+            player.addMediaItems(songs.map { it.buildMediaItem(parent) })
         } else {
             val currentIndex = player.currentMediaItemIndex
             val order =
@@ -530,7 +530,7 @@ class ExoPlaybackStateHolder(
                 } else {
                     null
                 }
-            player.addMediaItems(currentIndex + 1, songs.map { it.buildMediaItem() })
+            player.addMediaItems(currentIndex + 1, songs.map { it.buildMediaItem(parent) })
             if (order != null) player.setShuffleOrder(order)
         }
         playbackManager.ack(this, ack)
@@ -538,7 +538,7 @@ class ExoPlaybackStateHolder(
     }
 
     override fun addToQueue(songs: List<Song>, ack: StateAck.AddToQueue) {
-        player.addMediaItems(songs.map { it.buildMediaItem() })
+        player.addMediaItems(songs.map { it.buildMediaItem(parent) })
         playbackManager.ack(this, ack)
         deferSave()
     }
@@ -605,14 +605,14 @@ class ExoPlaybackStateHolder(
             player.replaceMediaItems(
                 0,
                 player.mediaItemCount,
-                rawQueue.heap.map { it.buildMediaItem() },
+                rawQueue.heap.map { it.buildMediaItem(parent) },
             )
             sendNewPlaybackEvent = true
         } else if (QueueSwap.isGrowth(current, rawQueue)) {
             // Noxio: the song restored early gets the rest of its queue around it, while it
             // keeps playing.
             L.d("Growing the queue around the playing song")
-            val heap = rawQueue.heap.map { it.buildMediaItem() }
+            val heap = rawQueue.heap.map { it.buildMediaItem(parent) }
             val index = rawQueue.heapIndex
             player.replaceMediaItem(0, heap[index])
             player.addMediaItems(1, heap.subList(index + 1, heap.size))
@@ -625,7 +625,7 @@ class ExoPlaybackStateHolder(
             }
             sendNewPlaybackEvent = true
         } else if (rawQueue != current) {
-            player.setMediaItems(rawQueue.heap.map { it.buildMediaItem() })
+            player.setMediaItems(rawQueue.heap.map { it.buildMediaItem(parent) })
             if (rawQueue.isShuffled) {
                 player.shuffleModeEnabled = true
                 player.setShuffleOrder(BetterShuffleOrder(rawQueue.shuffledMapping.toIntArray()))
@@ -859,17 +859,18 @@ class ExoPlaybackStateHolder(
         currentSaveJob = saveScope.launch { block() }
     }
 
-    private fun Song.buildMediaItem() = MediaItem.Builder().setUri(uri).setTag(this).build()
+    private fun Song.buildMediaItem(parent: MusicParent?) =
+        MediaItem.Builder().setUri(uri).setTag(AuxioTag(this, parent)).build()
 
     private val MediaItem.song: Song?
-        get() = this.localConfiguration?.tag as? Song?
+        get() = (this.localConfiguration?.tag as? AuxioTag?)?.song
 
     private fun Player.unscrambleQueueIndices(): List<Int> {
         val timeline = currentTimeline
         if (timeline.isEmpty) {
             return emptyList()
         }
-        val queue = mutableListOf<Int>()
+        val queue = ArrayDeque<Int>(timeline.windowCount)
 
         // Add the active queue item.
         val currentMediaItemIndex = currentMediaItemIndex
@@ -890,7 +891,7 @@ class ExoPlaybackStateHolder(
                         shuffleModeEnabled,
                     )
                 if (lastMediaItemIndex != C.INDEX_UNSET) {
-                    queue.add(lastMediaItemIndex)
+                    queue.addLast(lastMediaItemIndex)
                 }
             }
             if (firstMediaItemIndex != C.INDEX_UNSET) {
@@ -901,7 +902,7 @@ class ExoPlaybackStateHolder(
                         shuffleModeEnabled,
                     )
                 if (firstMediaItemIndex != C.INDEX_UNSET) {
-                    queue.add(0, firstMediaItemIndex)
+                    queue.addFirst(firstMediaItemIndex)
                 }
             }
         }
@@ -924,19 +925,21 @@ class ExoPlaybackStateHolder(
         private val sleepTimer: SleepTimer,
     ) {
         fun create(): ExoPlaybackStateHolder {
+            val audioSink =
+                DefaultAudioSink.Builder(context)
+                    .setAudioProcessors(arrayOf(replayGainProcessor))
+                    .build()
             // Since Auxio is a music player, only specify an audio renderer to save
-            // battery/apk size/cache size]
+            // battery/apk size/cache size
             val audioRenderer = RenderersFactory { handler, _, audioListener, _, _ ->
                 arrayOf<BaseRenderer>(
-                    FfmpegAudioRenderer(handler, audioListener, replayGainProcessor),
+                    FfmpegAudioRenderer(handler, audioListener, audioSink),
                     MediaCodecAudioRenderer(
                         context,
                         MediaCodecSelector.DEFAULT,
                         handler,
                         audioListener,
-                        DefaultAudioSink.Builder(context)
-                            .setAudioProcessors(arrayOf(replayGainProcessor))
-                            .build(),
+                        audioSink,
                     ),
                 )
             }
