@@ -28,9 +28,16 @@ import androidx.core.app.ShareCompat
 import androidx.core.content.FileProvider
 import androidx.core.view.updatePadding
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.File
 import java.io.IOException
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import org.oxycblt.auxio.BuildConfig
 import org.oxycblt.auxio.R
 import org.oxycblt.auxio.databinding.DialogStatsShareBinding
@@ -39,17 +46,29 @@ import org.oxycblt.auxio.util.showToast
 import org.oxycblt.auxio.util.systemBarInsetsCompat
 import timber.log.Timber as L
 
+private val shareImageMutex = Mutex()
+
 /** Hand an image of the stats to another app. */
-internal fun shareStatsImage(context: Context, image: Bitmap, what: String) {
+internal suspend fun shareStatsImage(context: Context, image: Bitmap, what: String) {
     try {
-        val directory = File(context.cacheDir, "shared").apply { mkdirs() }
-        // Only the newest shared image is kept; each has its own name.
-        directory.listFiles()?.forEach { it.delete() }
-        val file = File(directory, statsImageFileName(what))
-        file.outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        val uri =
-            FileProvider.getUriForFile(context, BuildConfig.APPLICATION_ID + ".fileprovider", file)
-        ShareCompat.IntentBuilder(context).setType("image/png").addStream(uri).startChooser()
+        shareImageMutex.withLock {
+            val uri =
+                withContext(Dispatchers.IO) {
+                    val directory = File(context.cacheDir, "shared").apply { mkdirs() }
+                    // Only the newest shared image is kept; each has its own name.
+                    directory.listFiles()?.forEach { it.delete() }
+                    val file = File(directory, statsImageFileName(what))
+                    file.outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+                    FileProvider.getUriForFile(
+                        context,
+                        BuildConfig.APPLICATION_ID + ".fileprovider",
+                        file,
+                    )
+                }
+            ShareCompat.IntentBuilder(context).setType("image/png").addStream(uri).startChooser()
+        }
+    } catch (e: CancellationException) {
+        throw e
     } catch (e: Exception) {
         L.e("Failed to share stats image: $e")
         context.showToast(R.string.err_share_failed)
@@ -57,10 +76,12 @@ internal fun shareStatsImage(context: Context, image: Bitmap, what: String) {
 }
 
 /** Write an image of the stats to the place the user chose. */
-internal fun saveStatsImage(context: Context, image: Bitmap, uri: Uri) {
+internal suspend fun saveStatsImage(context: Context, image: Bitmap, uri: Uri) {
     try {
-        context.contentResolver.openOutputStream(uri)?.use {
-            image.compress(Bitmap.CompressFormat.PNG, 100, it)
+        withContext(Dispatchers.IO) {
+            context.contentResolver.openOutputStream(uri)?.use {
+                image.compress(Bitmap.CompressFormat.PNG, 100, it)
+            }
         }
         context.showToast(R.string.lbl_stats_image_saved)
     } catch (e: IOException) {
@@ -82,7 +103,9 @@ class StatsShareDialog : ViewBindingBottomSheetDialogFragment<DialogStatsShareBi
         registerForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
             val image = bitmap
             if (uri != null && image != null) {
-                saveStatsImage(requireContext(), image, uri)
+                viewLifecycleOwner.lifecycleScope.launch {
+                    saveStatsImage(requireContext(), image, uri)
+                }
             }
         }
 
@@ -107,7 +130,11 @@ class StatsShareDialog : ViewBindingBottomSheetDialogFragment<DialogStatsShareBi
         binding.sharePreview.setImageBitmap(image)
 
         binding.shareSend.setOnClickListener {
-            bitmap?.let { shareStatsImage(requireContext(), it, topListLabel()) }
+            bitmap?.let { image ->
+                viewLifecycleOwner.lifecycleScope.launch {
+                    shareStatsImage(requireContext(), image, topListLabel())
+                }
+            }
         }
         binding.shareSave.setOnClickListener {
             saveLauncher.launch(statsImageFileName(topListLabel()))

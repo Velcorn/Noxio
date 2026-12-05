@@ -58,7 +58,9 @@ class StatsWrappedDialog : ViewBindingBottomSheetDialogFragment<DialogStatsWrapp
         registerForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
             val image = cards.getOrNull(requireBinding().wrappedPager.currentItem)
             if (uri != null && image != null) {
-                saveStatsImage(requireContext(), image, uri)
+                viewLifecycleOwner.lifecycleScope.launch {
+                    saveStatsImage(requireContext(), image, uri)
+                }
             }
         }
 
@@ -98,7 +100,11 @@ class StatsWrappedDialog : ViewBindingBottomSheetDialogFragment<DialogStatsWrapp
         }
         binding.shareSend.setOnClickListener {
             val page = binding.wrappedPager.currentItem
-            cards.getOrNull(page)?.let { shareStatsImage(requireContext(), it, names[page]) }
+            cards.getOrNull(page)?.let { image ->
+                viewLifecycleOwner.lifecycleScope.launch {
+                    shareStatsImage(requireContext(), image, names[page])
+                }
+            }
         }
         binding.shareSave.setOnClickListener {
             names.getOrNull(binding.wrappedPager.currentItem)?.let {

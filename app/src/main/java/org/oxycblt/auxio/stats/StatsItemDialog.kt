@@ -27,7 +27,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import org.oxycblt.auxio.R
 import org.oxycblt.auxio.databinding.DialogStatsShareBinding
 import org.oxycblt.auxio.ui.ViewBindingBottomSheetDialogFragment
@@ -48,7 +50,9 @@ class StatsItemDialog : ViewBindingBottomSheetDialogFragment<DialogStatsShareBin
         registerForActivityResult(ActivityResultContracts.CreateDocument("image/png")) { uri ->
             val image = bitmap
             if (uri != null && image != null) {
-                saveStatsImage(requireContext(), image, uri)
+                viewLifecycleOwner.lifecycleScope.launch {
+                    saveStatsImage(requireContext(), image, uri)
+                }
             }
         }
 
@@ -90,8 +94,14 @@ class StatsItemDialog : ViewBindingBottomSheetDialogFragment<DialogStatsShareBin
         binding.sharePreview.contentDescription = describe(content)
 
         binding.shareSend.setOnClickListener {
-            bitmap?.let {
-                shareStatsImage(requireContext(), it, NoxioFileName.label(details.stats.name))
+            bitmap?.let { image ->
+                viewLifecycleOwner.lifecycleScope.launch {
+                    shareStatsImage(
+                        requireContext(),
+                        image,
+                        NoxioFileName.label(details.stats.name),
+                    )
+                }
             }
         }
         binding.shareSave.setOnClickListener {
