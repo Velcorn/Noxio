@@ -3,6 +3,19 @@
 Noxio versions follow major.minor.patch: a minor version has new features or changes how the app looks or
 behaves, a patch version only fixes things. Auxio's own history is in its repository.
 
+## v1.34.1
+
+## What's Improved
+- Long queues use less memory in the media controls of Android and other devices
+- Covers inside the music files are no longer loaded a second time for playback
+
+## What's Fixed
+- Moving a song in a shuffled queue moves only that song, also when it is dragged past several songs at once
+- Equalizer apps keep up when the audio session changes
+
+## What's Changed
+- Android's own loudness normalization is off for AAC songs, so it no longer mixes with ReplayGain; some may sound louder or quieter than before
+
 ## v1.34.0
 
 ## What's New
