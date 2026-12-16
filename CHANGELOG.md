@@ -3,6 +3,12 @@
 Noxio versions follow major.minor.patch: a minor version has new features or changes how the app looks or
 behaves, a patch version only fixes things. Auxio's own history is in its repository.
 
+## v1.33.0
+
+## What's New
+- Listening stats can count plays from other music apps: Qobuz, Spotify, Tidal, Deezer, YouTube Music, Apple Music, Amazon Music and SoundCloud. Choose the apps under "Other apps…" in the stats menu and grant notification access; nothing is counted without it
+- A song you also have in your library counts as the same song, wherever you played it
+
 ## v1.32.2
 
 ## What's Improved
