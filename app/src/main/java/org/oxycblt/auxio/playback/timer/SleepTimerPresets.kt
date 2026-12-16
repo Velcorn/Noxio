@@ -43,6 +43,14 @@ class SleepTimerPresets @Inject constructor(@ApplicationContext context: Context
         return normalize(values)
     }
 
+    /** The durations to offer, with a custom one of older versions that [timer] remembers. */
+    fun load(timer: SleepTimer): List<Int> {
+        val lastMinutes = timer.lastMode.minutes
+        return load(
+            if (lastMinutes != 30 && lastMinutes != 60) lastMinutes else timer.lastCustomMinutes,
+        )
+    }
+
     fun save(minutes: List<Int>) {
         preferences.edit { putString(key, normalize(minutes).joinToString(",")) }
     }

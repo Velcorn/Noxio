@@ -89,6 +89,12 @@ interface SleepTimer {
     /** Start a timer with the given [mode], replacing any running timer. */
     fun start(mode: SleepTimerMode)
 
+    /**
+     * Start a timer of [minutes] that the user did not pick, see [BedtimeTimer]. Unlike [start]
+     * this leaves [lastMode] alone.
+     */
+    fun startAutomatically(minutes: Int)
+
     /** Restart a running minutes timer with its original duration. No-op otherwise. */
     fun reset()
 
@@ -174,17 +180,26 @@ class SleepTimerImpl @Inject constructor(@ApplicationContext private val context
         }
 
     override fun start(mode: SleepTimerMode) {
-        val fixed =
-            when (mode) {
-                is SleepTimerMode.Minutes ->
-                    SleepTimerMode.Minutes(
-                        mode.minutes.coerceIn(SleepTimer.MIN_MINUTES, SleepTimer.MAX_MINUTES),
-                    )
-                SleepTimerMode.EndOfTrack -> mode
-            }
+        val fixed = mode.withinLimits()
         if (fixed is SleepTimerMode.Minutes) {
             sharedPreferences.edit { putInt(KEY_LAST_MINUTES, fixed.minutes) }
         }
+        run(fixed)
+    }
+
+    override fun startAutomatically(minutes: Int) =
+        run(SleepTimerMode.Minutes(minutes).withinLimits())
+
+    private fun SleepTimerMode.withinLimits() =
+        when (this) {
+            is SleepTimerMode.Minutes ->
+                SleepTimerMode.Minutes(
+                    minutes.coerceIn(SleepTimer.MIN_MINUTES, SleepTimer.MAX_MINUTES),
+                )
+            SleepTimerMode.EndOfTrack -> this
+        }
+
+    private fun run(fixed: SleepTimerMode) {
         val endsAt =
             if (fixed is SleepTimerMode.Minutes) {
                 SystemClock.elapsedRealtime() + fixed.minutes * 60_000L
@@ -204,7 +219,8 @@ class SleepTimerImpl @Inject constructor(@ApplicationContext private val context
     override fun reset() {
         val current = mutableState.value as? SleepTimerState.Active ?: return
         if (current.mode is SleepTimerMode.Minutes) {
-            start(current.mode)
+            // Not start: the user's last choice stays, also when this timer started by itself.
+            run(current.mode)
         }
     }
 

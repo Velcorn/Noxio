@@ -57,6 +57,9 @@
     <string name="set_key_keyboard_keys" translatable="false">noxio_keyboard_keys</string>
     <string name="set_key_keyboard_hint_shown" translatable="false">noxio_keyboard_hint_shown</string>
     <string name="set_key_sleep_shake" translatable="false">noxio_sleep_shake</string>
+    <string name="set_key_sleep_auto" translatable="false">noxio_sleep_auto</string>
+    <string name="set_key_sleep_auto_start" translatable="false">noxio_sleep_auto_start</string>
+    <string name="set_key_sleep_auto_end" translatable="false">noxio_sleep_auto_end</string>
     <string name="set_key_equalizer" translatable="false">noxio_equalizer</string>
 
     <string name="set_key_home_tabs" translatable="false">auxio_home_tabs</string>

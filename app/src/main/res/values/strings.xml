@@ -439,6 +439,10 @@
     <string name="set_rewind_prev">Rewind before skipping back</string>
     <string name="set_rewind_prev_desc">Rewind before skipping to the previous song</string>
     <string name="set_equalizer_desc">Open the system equalizer</string>
+    <string name="set_sleep_auto">Start automatically at night</string>
+    <string name="set_sleep_auto_desc">Playing music after bedtime starts your longest sleep timer</string>
+    <string name="set_sleep_auto_start">Bedtime</string>
+    <string name="set_sleep_auto_end">Until</string>
     <string name="set_replay_gain">Volume normalization</string>
     <string name="set_replay_gain_mode">ReplayGain strategy</string>
     <string name="set_replay_gain_mode_off">Off</string>

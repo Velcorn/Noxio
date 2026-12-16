@@ -9,6 +9,7 @@ The user checked these on the Clicks Communicator and they did not work; details
 - Keyboard phone mode on the Communicator: whether Automatic detects its keyboard, and whether Ctrl, Alt+number and Ctrl with comma or period arrive as expected
 
 ## Done
+- Automatic sleep timer (Settings > Playback > Sleep timer, off by default): between a bedtime and a morning time (23:00 and 05:00 at first) playing music starts the longest of the three durations, also when the music was already playing at bedtime. A timer that runs is never replaced, playing again after it ran out starts a new one, and stopping it by hand keeps it off until the next night. The duration picked last stays selected in the sleep timer sheet. The rules are unit tested. Tried on an emulator; screens have no tests.
 - Pause for other sounds: pausing for a voice message no longer flips between pause and play when the messenger plays it as music; regression tests added, not run here.
 - Pause for other sounds: messenger pause and resume work without pauses between songs, confirmed on a phone.
 - Tag editing: edits work on a phone and other players read the changed tags, confirmed on a phone.

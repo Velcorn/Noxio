@@ -481,6 +481,10 @@
     <string name="set_launcher_icon">App-Icon</string>
     <string name="set_launcher_icon_default">Standard</string>
     <string name="set_launcher_icon_minimal">Minimal, weiß ohne Hintergrund</string>
+    <string name="set_sleep_auto">Nachts automatisch starten</string>
+    <string name="set_sleep_auto_desc">Musik nach der Schlafenszeit startet deinen längsten Sleep-Timer</string>
+    <string name="set_sleep_auto_start">Schlafenszeit</string>
+    <string name="set_sleep_auto_end">Bis</string>
     <string name="set_equalizer_desc">Den Equalizer des Systems öffnen</string>
     <string name="lbl_rescan">Neu einlesen</string>
     <string name="lbl_rescan_confirm">Jede Datei wird von Grund auf neu gelesen. Bei einer großen Bibliothek kann das einige Minuten dauern, und die Bibliothek kann bis dahin unvollständig aussehen. Nutze „Musik neu laden“, wenn sich nur wenige Dateien geändert haben.</string>

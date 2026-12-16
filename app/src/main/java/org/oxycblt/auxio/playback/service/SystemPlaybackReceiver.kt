@@ -27,6 +27,7 @@ import androidx.core.content.ContextCompat
 import javax.inject.Inject
 import org.oxycblt.auxio.playback.PlaybackSettings
 import org.oxycblt.auxio.playback.state.PlaybackStateManager
+import org.oxycblt.auxio.playback.timer.BedtimeTimer
 import org.oxycblt.auxio.playback.timer.SleepTimer
 import org.oxycblt.auxio.widgets.WidgetComponent
 import org.oxycblt.auxio.widgets.WidgetProvider
@@ -42,6 +43,7 @@ private constructor(
     private val playbackManager: PlaybackStateManager,
     private val playbackSettings: PlaybackSettings,
     private val sleepTimer: SleepTimer,
+    private val bedtimeTimer: BedtimeTimer,
     private val widgetComponent: WidgetComponent,
     private val onExitRequested: () -> Unit,
 ) : BroadcastReceiver() {
@@ -53,6 +55,7 @@ private constructor(
         private val playbackManager: PlaybackStateManager,
         private val playbackSettings: PlaybackSettings,
         private val sleepTimer: SleepTimer,
+        private val bedtimeTimer: BedtimeTimer,
     ) {
         fun create(
             context: Context,
@@ -64,6 +67,7 @@ private constructor(
                 playbackManager,
                 playbackSettings,
                 sleepTimer,
+                bedtimeTimer,
                 widgetComponent,
                 onExitRequested,
             )
@@ -139,7 +143,7 @@ private constructor(
             }
             PlaybackActions.ACTION_STOP_SLEEP_TIMER -> {
                 L.d("Received sleep timer stop event")
-                sleepTimer.cancel()
+                bedtimeTimer.stop()
             }
             PlaybackActions.ACTION_EXTEND_SLEEP_TIMER -> {
                 L.d("Received sleep timer extend event")

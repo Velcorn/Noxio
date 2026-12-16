@@ -72,6 +72,7 @@ import org.oxycblt.auxio.playback.state.RawQueue
 import org.oxycblt.auxio.playback.state.RepeatMode
 import org.oxycblt.auxio.playback.state.ShuffleMode
 import org.oxycblt.auxio.playback.state.StateAck
+import org.oxycblt.auxio.playback.timer.BedtimeTimer
 import org.oxycblt.auxio.playback.timer.SleepTimer
 import org.oxycblt.musikr.MusicParent
 import org.oxycblt.musikr.Song
@@ -89,6 +90,7 @@ class ExoPlaybackStateHolder(
     private val musicRepository: MusicRepository,
     private val imageSettings: ImageSettings,
     sleepTimer: SleepTimer,
+    bedtimeTimer: BedtimeTimer,
 ) :
     PlaybackStateHolder,
     Player.Listener,
@@ -111,7 +113,7 @@ class ExoPlaybackStateHolder(
     private var openAudioEffectSession = false
     private var sleepPauseAtEnd = false
     private val sleepTimerController =
-        SleepTimerController(context, player, playbackManager, sleepTimer) {
+        SleepTimerController(context, player, playbackManager, sleepTimer, bedtimeTimer) {
             sleepPauseAtEnd = it
             updatePauseOnRepeat()
         }
@@ -923,6 +925,7 @@ class ExoPlaybackStateHolder(
         private val musicRepository: MusicRepository,
         private val imageSettings: ImageSettings,
         private val sleepTimer: SleepTimer,
+        private val bedtimeTimer: BedtimeTimer,
     ) {
         fun create(): ExoPlaybackStateHolder {
             val audioSink =
@@ -970,6 +973,7 @@ class ExoPlaybackStateHolder(
                 musicRepository,
                 imageSettings,
                 sleepTimer,
+                bedtimeTimer,
             )
         }
     }

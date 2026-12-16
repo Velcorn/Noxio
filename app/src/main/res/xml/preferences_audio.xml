@@ -26,6 +26,28 @@
         app:summary="@string/set_equalizer_desc"
         app:title="@string/lbl_equalizer" />
 
+    <PreferenceCategory app:title="@string/lbl_sleep_timer">
+
+        <SwitchPreferenceCompat
+            app:defaultValue="false"
+            app:key="@string/set_key_sleep_auto"
+            app:summary="@string/set_sleep_auto_desc"
+            app:title="@string/set_sleep_auto" />
+
+        <Preference
+            app:dependency="@string/set_key_sleep_auto"
+            app:key="@string/set_key_sleep_auto_start"
+            app:persistent="false"
+            app:title="@string/set_sleep_auto_start" />
+
+        <Preference
+            app:dependency="@string/set_key_sleep_auto"
+            app:key="@string/set_key_sleep_auto_end"
+            app:persistent="false"
+            app:title="@string/set_sleep_auto_end" />
+
+    </PreferenceCategory>
+
     <org.oxycblt.auxio.settings.ui.InfoCategory
         app:infoMessage="@string/lbl_info_strategy"
         app:infoTitle="@string/lbl_info_strategy_title"

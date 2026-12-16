@@ -49,6 +49,16 @@ class SleepTimerPresetsTest {
     }
 
     @Test
+    fun theCustomDurationOfOlderVersionsIsTakenFromTheTimer() {
+        val timer = SleepTimerImpl(context)
+        assertEquals(listOf(30, 45, 60), presets.load(timer))
+        timer.lastCustomMinutes = 75
+        assertEquals(listOf(30, 60, 75), presets.load(timer))
+        timer.start(SleepTimerMode.Minutes(90))
+        assertEquals(listOf(30, 60, 90), presets.load(timer))
+    }
+
+    @Test
     fun allThreeEditedDurationsSurviveReopeningAndOverrideTheLegacyValue() {
         presets.save(listOf(120, 10, 50))
         assertEquals(listOf(10, 50, 120), SleepTimerPresets(context).load(200))

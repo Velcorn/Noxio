@@ -63,6 +63,24 @@ class SleepTimerTest {
     }
 
     @Test
+    fun anAutomaticTimerLeavesTheLastChoiceAlone() {
+        timer.start(SleepTimerMode.Minutes(20))
+        timer.cancel()
+        timer.startAutomatically(60)
+        assertEquals(SleepTimerMode.Minutes(60), active().mode)
+        assertEquals(SleepTimerMode.Minutes(20), timer.lastMode)
+        timer.reset()
+        assertEquals(SleepTimerMode.Minutes(60), active().mode)
+        assertEquals(SleepTimerMode.Minutes(20), timer.lastMode)
+    }
+
+    @Test
+    fun anAutomaticTimerKeepsWithinTheLimits() {
+        timer.startAutomatically(10_000)
+        assertEquals(SleepTimerMode.Minutes(SleepTimer.MAX_MINUTES), active().mode)
+    }
+
+    @Test
     fun anEndOfTrackTimerHasNoEndTime() {
         timer.start(SleepTimerMode.EndOfTrack)
         assertEquals(SleepTimerMode.EndOfTrack, active().mode)

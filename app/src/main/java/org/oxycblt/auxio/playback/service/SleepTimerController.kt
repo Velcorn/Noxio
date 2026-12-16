@@ -41,6 +41,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.oxycblt.auxio.playback.state.PlaybackStateManager
+import org.oxycblt.auxio.playback.timer.BedtimeTimer
 import org.oxycblt.auxio.playback.timer.ShakeDetector
 import org.oxycblt.auxio.playback.timer.SleepFade
 import org.oxycblt.auxio.playback.timer.SleepTimer
@@ -64,11 +65,13 @@ class SleepTimerController(
     private val player: ExoPlayer,
     private val playbackManager: PlaybackStateManager,
     private val sleepTimer: SleepTimer,
+    private val bedtimeTimer: BedtimeTimer,
     private val scope: CoroutineScope =
         CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
     private val onPauseAtEndChanged: (Boolean) -> Unit,
 ) : SensorEventListener {
     private var job: Job? = null
+    private var bedtimeJob: Job? = null
     private val notification = SleepTimerNotification(context)
 
     private val sensorManager = context.getSystemService(SensorManager::class.java)
@@ -78,14 +81,28 @@ class SleepTimerController(
     private val playbackListener =
         object : Player.Listener {
             override fun onIsPlayingChanged(isPlaying: Boolean) {
-                sleepTimer.setPlaying(isPlaying)
+                onPlaying(isPlaying)
             }
         }
 
     fun attach() {
         player.addListener(playbackListener)
-        sleepTimer.setPlaying(player.isPlaying)
+        onPlaying(player.isPlaying)
         scope.launch { sleepTimer.state.collect(::onState) }
+    }
+
+    private fun onPlaying(isPlaying: Boolean) {
+        sleepTimer.setPlaying(isPlaying)
+        bedtimeJob?.cancel()
+        if (isPlaying) {
+            // Checked again and again, since bedtime can come while the music is playing.
+            bedtimeJob = scope.launch {
+                while (true) {
+                    bedtimeTimer.startIfDue()
+                    delay(BEDTIME_CHECK_MS)
+                }
+            }
+        }
     }
 
     fun release() {
@@ -227,5 +244,6 @@ class SleepTimerController(
         const val FADE_MS = 8_000L
         const val STEP_MS = 100L
         const val VIBRATE_MS = 80L
+        const val BEDTIME_CHECK_MS = 30_000L
     }
 }

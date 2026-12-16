@@ -21,12 +21,15 @@ package org.oxycblt.auxio.playback.service
 import android.content.Context
 import android.hardware.SensorManager
 import android.os.SystemClock
+import androidx.core.content.edit
 import androidx.media3.common.C
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.preference.PreferenceManager
 import androidx.test.core.app.ApplicationProvider
 import java.lang.reflect.Proxy
 import java.time.Duration
+import java.time.LocalDateTime
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -37,10 +40,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.oxycblt.auxio.R
 import org.oxycblt.auxio.playback.state.PlaybackStateManager
+import org.oxycblt.auxio.playback.timer.BedtimeSettings
+import org.oxycblt.auxio.playback.timer.BedtimeTimer
 import org.oxycblt.auxio.playback.timer.SleepTimer
 import org.oxycblt.auxio.playback.timer.SleepTimerImpl
 import org.oxycblt.auxio.playback.timer.SleepTimerMode
+import org.oxycblt.auxio.playback.timer.SleepTimerPresets
 import org.oxycblt.auxio.playback.timer.SleepTimerState
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
@@ -71,6 +78,8 @@ class SleepTimerControllerTest {
 
         override fun start(mode: SleepTimerMode) =
             activate(mode, SystemClock.elapsedRealtime() + 60_000)
+
+        override fun startAutomatically(minutes: Int) = start(SleepTimerMode.Minutes(minutes))
 
         override fun reset() {
             resets += 1
@@ -140,8 +149,29 @@ class SleepTimerControllerTest {
             }
         } as PlaybackStateManager
 
+    private val bedtimeSettings = BedtimeSettings(context)
+
+    private fun bedtime(timer: SleepTimer) =
+        BedtimeTimer(bedtimeSettings, SleepTimerPresets(context), timer)
+
+    /** Make it night for the next hours, whatever the time is. */
+    private fun makeItNight() {
+        val now = LocalDateTime.now()
+        bedtimeSettings.startMinute = (now.hour * 60 + now.minute + 23 * 60) % (24 * 60)
+        bedtimeSettings.endMinute = (now.hour * 60 + now.minute + 2 * 60) % (24 * 60)
+        PreferenceManager.getDefaultSharedPreferences(context).edit(commit = true) {
+            putBoolean(context.getString(R.string.set_key_sleep_auto), true)
+        }
+    }
+
+    private fun setPlaying(playing: Boolean) {
+        player.playing = playing
+        player.listeners.toList().forEach { it.onIsPlayingChanged(playing) }
+        scope.testScheduler.runCurrent()
+    }
+
     private val controller =
-        SleepTimerController(context, player.exo, playbackManager, timer, scope) {
+        SleepTimerController(context, player.exo, playbackManager, timer, bedtime(timer), scope) {
             pausedAtEnd += it
         }
 
@@ -222,7 +252,14 @@ class SleepTimerControllerTest {
         realTimer.finishSong = false
         realTimer.fade = true
         val realController =
-            SleepTimerController(context, player.exo, playbackManager, realTimer, scope) {}
+            SleepTimerController(
+                context,
+                player.exo,
+                playbackManager,
+                realTimer,
+                bedtime(realTimer),
+                scope,
+            ) {}
         realController.attach()
         realTimer.start(SleepTimerMode.Minutes(1))
         scope.testScheduler.runCurrent()
@@ -250,7 +287,14 @@ class SleepTimerControllerTest {
         player.playing = false
         val realTimer = SleepTimerImpl(context)
         val realController =
-            SleepTimerController(context, player.exo, playbackManager, realTimer, scope) {}
+            SleepTimerController(
+                context,
+                player.exo,
+                playbackManager,
+                realTimer,
+                bedtime(realTimer),
+                scope,
+            ) {}
         realController.attach()
         realTimer.start(SleepTimerMode.Minutes(1))
         scope.testScheduler.runCurrent()
@@ -375,5 +419,48 @@ class SleepTimerControllerTest {
         timer.shakeToReset = false
         startMinutes(600)
         assertEquals(false, org.robolectric.Shadows.shadowOf(manager).hasListener(controller))
+    }
+
+    @Test
+    fun playingAtNightStartsTheTimer() {
+        setPlaying(false)
+        makeItNight()
+        elapse(60_000)
+        assertEquals(SleepTimerState.Off, timer.state.value)
+        setPlaying(true)
+        assertEquals(
+            SleepTimerMode.Minutes(60),
+            (timer.state.value as SleepTimerState.Active).mode,
+        )
+    }
+
+    @Test
+    fun bedtimeThatComesWhileMusicPlaysStartsTheTimer() {
+        elapse(60_000)
+        assertEquals(SleepTimerState.Off, timer.state.value)
+        makeItNight()
+        elapse(30_000)
+        assertTrue(timer.state.value is SleepTimerState.Active)
+    }
+
+    @Test
+    fun aTimerThatRanOutAtNightOnlyStartsAgainWithTheMusic() {
+        setPlaying(false)
+        makeItNight()
+        setPlaying(true)
+        timer.cancel()
+        setPlaying(false)
+        elapse(60_000)
+        assertEquals(SleepTimerState.Off, timer.state.value)
+        setPlaying(true)
+        assertTrue(timer.state.value is SleepTimerState.Active)
+    }
+
+    @Test
+    fun nothingStartsAfterTheServiceIsGone() {
+        controller.release()
+        makeItNight()
+        elapse(60_000)
+        assertEquals(SleepTimerState.Off, timer.state.value)
     }
 }

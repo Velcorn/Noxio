@@ -30,7 +30,7 @@ Two of the additions are features Auxio
 [has decided not to add](https://github.com/OxygenCobalt/Auxio/wiki/Why-Are-These-Features-Missing%3F): a **sleep
 timer** and **tag editing**.
 
-- **Sleep timer:** hold play/pause. Three editable durations, shortest first; finish the last song, fade out, shake to restart.
+- **Sleep timer:** hold play/pause. Three editable durations, shortest first; finish the last song, fade out, shake to restart. Can start by itself after your bedtime.
   The countdown shows in the play button and in a quiet notification with +10 min, Restart and Stop; it pauses with playback.
 - **Listening stats:** top artists, albums and songs per week, month, year or all time, picked by week number, month or year,
   a closer look at each, and cards to share or save, opened from Settings. A named **Review** for a year or all time, with a listening clock and listening history charts.

@@ -60,6 +60,7 @@ import org.oxycblt.auxio.util.systemBarInsetsCompat
 class SleepTimerDialog : ViewBindingBottomSheetDialogFragment<DialogSleepTimerBinding>() {
     @Inject lateinit var sleepTimer: SleepTimer
     @Inject lateinit var presets: SleepTimerPresets
+    @Inject lateinit var bedtimeTimer: BedtimeTimer
 
     private var minutes = listOf(30, 45, 60)
     private var selectedIndex = 0
@@ -92,11 +93,7 @@ class SleepTimerDialog : ViewBindingBottomSheetDialogFragment<DialogSleepTimerBi
         }
 
         val lastMinutes = sleepTimer.lastMode.minutes
-        val legacyCustom =
-            if (lastMinutes != 30 && lastMinutes != 60) lastMinutes
-            else sleepTimer.lastCustomMinutes
-        minutes =
-            savedInstanceState?.getIntArray(KEY_MINUTES)?.toList() ?: presets.load(legacyCustom)
+        minutes = savedInstanceState?.getIntArray(KEY_MINUTES)?.toList() ?: presets.load(sleepTimer)
         selectedIndex =
             savedInstanceState?.getInt(KEY_SELECTED)
                 ?: minutes.indexOf(lastMinutes).coerceAtLeast(0)
@@ -127,7 +124,7 @@ class SleepTimerDialog : ViewBindingBottomSheetDialogFragment<DialogSleepTimerBi
         binding.sleepStart.setOnClickListener { start() }
         binding.sleepRestart.setOnClickListener { sleepTimer.reset() }
         binding.sleepStop.setOnClickListener {
-            sleepTimer.cancel()
+            bedtimeTimer.stop()
             dismiss()
         }
 
