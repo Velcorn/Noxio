@@ -3,6 +3,12 @@
 Noxio versions follow major.minor.patch: a minor version has new features or changes how the app looks or
 behaves, a patch version only fixes things. Auxio's own history is in its repository.
 
+## v1.34.0
+
+## What's New
+- The sleep timer can start by itself at night: switch on "Start automatically at night" under Settings > Playback and set your bedtime. Music that plays after it gets your longest sleep timer, also when it was already playing
+- Stopping the timer yourself keeps it off until the next night
+
 ## v1.33.0
 
 ## What's New
