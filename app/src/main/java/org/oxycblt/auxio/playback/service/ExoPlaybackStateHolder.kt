@@ -41,7 +41,6 @@ import androidx.media3.exoplayer.BaseRenderer
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.RenderersFactory
 import androidx.media3.exoplayer.audio.DefaultAudioSink
-import androidx.media3.exoplayer.audio.MediaCodecAudioRenderer
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.source.MediaSource
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -61,6 +60,7 @@ import org.oxycblt.auxio.music.MusicRepository
 import org.oxycblt.auxio.music.resolve
 import org.oxycblt.auxio.playback.PlaybackSettings
 import org.oxycblt.auxio.playback.persist.PersistenceRepository
+import org.oxycblt.auxio.playback.replaygain.DenormalizedMediaCodecAudioRenderer
 import org.oxycblt.auxio.playback.replaygain.ReplayGainAudioProcessor
 import org.oxycblt.auxio.playback.state.DeferredPlayback
 import org.oxycblt.auxio.playback.state.PlaybackCommand
@@ -110,13 +110,13 @@ class ExoPlaybackStateHolder(
                 saveScope.launch { persistenceRepository.savePosition(positionMs) }
             }
         }
-    private var openAudioEffectSession = false
     private var sleepPauseAtEnd = false
     private val sleepTimerController =
         SleepTimerController(context, player, playbackManager, sleepTimer, bedtimeTimer) {
             sleepPauseAtEnd = it
             updatePauseOnRepeat()
         }
+    private var openAudioEffectSessionId = C.AUDIO_SESSION_ID_UNSET
 
     var sessionOngoing = false
         private set
@@ -388,6 +388,7 @@ class ExoPlaybackStateHolder(
 
     override fun playing(playing: Boolean) {
         player.playWhenReady = playing
+        deferSave()
     }
 
     override fun seekTo(positionMs: Long) {
@@ -546,25 +547,7 @@ class ExoPlaybackStateHolder(
     }
 
     override fun move(from: Int, to: Int, ack: StateAck.Move) {
-        val indices = player.unscrambleQueueIndices()
-        if (indices.isEmpty()) {
-            return
-        }
-
-        val trueFrom = indices[from]
-        val trueTo = indices[to]
-        // ExoPlayer does not actually update it's ShuffleOrder when moving items. Retain a
-        // semblance of "normalcy" by doing a weird no-op swap that actually moves the item.
-        when {
-            trueFrom > trueTo -> {
-                player.moveMediaItem(trueFrom, trueTo)
-                player.moveMediaItem(trueTo + 1, trueFrom)
-            }
-            trueTo > trueFrom -> {
-                player.moveMediaItem(trueFrom, trueTo)
-                player.moveMediaItem(trueTo - 1, trueFrom)
-            }
-        }
+        player.moveMediaItem(from, to)
         playbackManager.ack(this, ack)
         deferSave()
     }
@@ -687,22 +670,36 @@ class ExoPlaybackStateHolder(
         }
 
         if (player.playWhenReady) {
-            // Mark that we have started playing so that the notification can now be posted.
-            L.d("Player has started playing")
             sessionOngoing = true
-            if (!openAudioEffectSession) {
-                // Convention to start an audioeffect session on play/pause rather than
-                // start/stop
-                L.d("Opening audio effect session")
-                broadcastAudioEffectAction(AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION)
-                openAudioEffectSession = true
-            }
-        } else if (openAudioEffectSession) {
-            // Make sure to close the audio session when we stop playback.
-            L.d("Closing audio effect session")
-            broadcastAudioEffectAction(AudioEffect.ACTION_CLOSE_AUDIO_EFFECT_CONTROL_SESSION)
-            openAudioEffectSession = false
         }
+        manageAudioSession()
+    }
+
+    override fun onAudioSessionIdChanged(audioSessionId: Int) {
+        super.onAudioSessionIdChanged(audioSessionId)
+        manageAudioSession()
+    }
+
+    private fun manageAudioSession() {
+        // Noxio: close the session on pause too, upstream returns early when the ID is the same.
+        val wantedSessionId =
+            if (player.playWhenReady) player.audioSessionId else C.AUDIO_SESSION_ID_UNSET
+        if (openAudioEffectSessionId == wantedSessionId) {
+            return
+        }
+        if (openAudioEffectSessionId != C.AUDIO_SESSION_ID_UNSET) {
+            broadcastAudioEffectAction(
+                AudioEffect.ACTION_CLOSE_AUDIO_EFFECT_CONTROL_SESSION,
+                openAudioEffectSessionId,
+            )
+        }
+        if (wantedSessionId != C.AUDIO_SESSION_ID_UNSET) {
+            broadcastAudioEffectAction(
+                AudioEffect.ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION,
+                wantedSessionId,
+            )
+        }
+        openAudioEffectSessionId = wantedSessionId
     }
 
     override fun onPlaybackStateChanged(playbackState: Int) {
@@ -797,7 +794,7 @@ class ExoPlaybackStateHolder(
         deferSave()
     }
 
-    private fun broadcastAudioEffectAction(event: String) {
+    private fun broadcastAudioEffectAction(event: String, audioSessionId: Int) {
         L.d("Broadcasting AudioEffect event: $event")
         context.sendBroadcast(
             Intent(event)
@@ -937,7 +934,7 @@ class ExoPlaybackStateHolder(
             val audioRenderer = RenderersFactory { handler, _, audioListener, _, _ ->
                 arrayOf<BaseRenderer>(
                     FfmpegAudioRenderer(handler, audioListener, audioSink),
-                    MediaCodecAudioRenderer(
+                    DenormalizedMediaCodecAudioRenderer(
                         context,
                         MediaCodecSelector.DEFAULT,
                         handler,

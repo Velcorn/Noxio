@@ -140,6 +140,39 @@ class BetterShuffleOrderTest {
     }
 
     @Test
+    fun movingASongInTheShuffledQueueMovesExactlyThatSong() {
+        // The player moves its items by the same positions, so both have to agree afterwards.
+        val shown = order.walk().map(listOf("A", "B", "C", "D")::get)
+        for (from in 0 until 4) {
+            for (to in 0 until 4) {
+                val items = mutableListOf("A", "B", "C", "D")
+                items.add(to, items.removeAt(from))
+                val moved = order.cloneAndMove(from, from + 1, to) as BetterShuffleOrder
+                val expected = shown.toMutableList().apply { add(to, removeAt(from)) }
+                assertEquals("$from to $to", expected, moved.walk().map(items::get))
+            }
+        }
+    }
+
+    @Test
+    fun movingARangeKeepsItTogether() {
+        val songs = ('A'..'F').toList()
+        val shuffled = BetterShuffleOrder(intArrayOf(5, 2, 0, 4, 1, 3))
+        val shown = shuffled.walk().map(songs::get)
+        for (from in 0..4) {
+            for (to in 0..4) {
+                fun List<Char>.moved() =
+                    toMutableList().apply {
+                        val range = List(2) { removeAt(from) }
+                        addAll(to, range)
+                    }
+                val moved = shuffled.cloneAndMove(from, from + 2, to) as BetterShuffleOrder
+                assertEquals("$from to $to", shown.moved(), moved.walk().map(songs.moved()::get))
+            }
+        }
+    }
+
+    @Test
     fun clearingGivesAnEmptyOrder() {
         assertEquals(0, (order.cloneAndClear() as BetterShuffleOrder).length)
     }

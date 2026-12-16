@@ -246,6 +246,7 @@
     <string name="lbl_sort_direction">Richtung</string>
     <string name="lbl_sort_mode">Sortieren nach</string>
     <string name="desc_selection_image">Auswahl-Bild</string>
+    <string name="desc_drag_handle">Ziehpunkt</string>
     <string name="lbl_selection">Auswahl</string>
     <string name="lbl_copied">Kopiert</string>
     <string name="lbl_report">Melden</string>
