@@ -39,6 +39,17 @@ class PlayTrackerTest {
     }
 
     @Test
+    fun lateDurationChangesThresholdAndLoopDetectionWithoutResettingTime() {
+        start(duration = 0)
+        assertNull(tracker.snapshot(10_000))
+        assertFalse(tracker.isLoop(0, 18_000))
+        tracker.setDuration(20_000)
+        assertNull(tracker.snapshot(9_999))
+        assertEquals(10_000L, tracker.snapshot(10_000)?.listenedMs)
+        assertTrue(tracker.isLoop(0, 18_000))
+    }
+
+    @Test
     fun timeCountsOnlyWhilePlaying() {
         start(at = 0)
         tracker.setPlaying(false, 10_000) // played 10 s

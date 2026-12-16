@@ -20,22 +20,29 @@ package org.oxycblt.auxio.stats
 
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
 import android.provider.OpenableColumns
+import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.edit
 import androidx.core.graphics.toColorInt
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
+import androidx.preference.PreferenceManager
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.transition.MaterialFadeThrough
@@ -113,6 +120,10 @@ class StatsFragment : ViewBindingFragment<FragmentStatsBinding>() {
                         }
                         R.id.action_export_stats -> {
                             exportLauncher.launch(NoxioFileName.of(NoxioFileName.STATS, "csv"))
+                            true
+                        }
+                        R.id.action_external_apps -> {
+                            showExternalApps()
                             true
                         }
                         R.id.action_import_stats -> {
@@ -364,6 +375,56 @@ class StatsFragment : ViewBindingFragment<FragmentStatsBinding>() {
                 else -> finishImport(files)
             }
         }
+    }
+
+    private fun showExternalApps() {
+        val context = requireContext()
+        val manager = context.packageManager
+        val apps = KNOWN_STREAMING_APPS.mapNotNull { pkg ->
+            try {
+                val info = manager.getApplicationInfo(pkg, 0)
+                pkg to manager.getApplicationLabel(info)
+            } catch (_: PackageManager.NameNotFoundException) {
+                null
+            }
+        }
+        val dialog = MaterialAlertDialogBuilder(context).setTitle(R.string.lbl_stats_external_title)
+        if (apps.isEmpty()) {
+            dialog
+                .setMessage(R.string.lbl_stats_external_none)
+                .setPositiveButton(R.string.lbl_ok, null)
+        } else {
+            val enabled = context.enabledExternalApps().toMutableSet()
+            val access =
+                context.packageName in NotificationManagerCompat.getEnabledListenerPackages(context)
+            dialog.setMultiChoiceItems(
+                apps.map { it.second }.toTypedArray(),
+                BooleanArray(apps.size) { apps[it].first in enabled },
+            ) { _, index, checked ->
+                val pkg = apps[index].first
+                if (checked) enabled.add(pkg) else enabled.remove(pkg)
+            }
+            if (!access) {
+                // A standard dialog message would replace the multi-choice list.
+                dialog.setView(
+                    TextView(context).apply {
+                        setText(R.string.lbl_stats_external_access)
+                        val pad = resources.getDimensionPixelSize(R.dimen.spacing_large)
+                        setPadding(pad, 0, pad, 0)
+                    },
+                )
+            }
+            dialog.setNegativeButton(R.string.lbl_cancel, null)
+            dialog.setPositiveButton(
+                if (access) R.string.lbl_ok else R.string.lbl_stats_external_grant,
+            ) { _, _ ->
+                PreferenceManager.getDefaultSharedPreferences(context).edit {
+                    putStringSet(getString(R.string.set_key_external_apps), enabled)
+                }
+                if (!access) startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+            }
+        }
+        dialog.create().apply { blackenWindowOnShow() }.show()
     }
 
     private fun confirmBaseline(files: List<StatsCsvImport.Parsed>) {

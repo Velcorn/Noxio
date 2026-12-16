@@ -204,6 +204,10 @@ internal fun artistKeys(event: PlayEvent, unknownArtist: String) =
     artistNames(event).ifEmpty { listOf(unknownArtist) }.distinct()
 
 interface StatsRepository {
+    suspend fun updateExternalDuration(id: Long, durationMs: Long) = Unit
+
+    suspend fun mergeExternal(match: (ExternalTrack, startedAt: Long) -> PlayEvent?): Int = 0
+
     suspend fun playTimes(): List<PlayTime> = emptyList()
 
     /** @return The earliest dated play, or null when there are no dated plays. */
@@ -259,6 +263,24 @@ interface StatsRepository {
 }
 
 class StatsRepositoryImpl @Inject constructor(private val dao: PlayEventDao) : StatsRepository {
+    override suspend fun updateExternalDuration(id: Long, durationMs: Long) =
+        dao.updateExternalDuration(id, durationMs)
+
+    override suspend fun mergeExternal(match: (ExternalTrack, startedAt: Long) -> PlayEvent?): Int {
+        val matches = mutableMapOf<Triple<String, String, String>, PlayEvent?>()
+        val updates = mutableListOf<PlayEvent>()
+        for (row in dao.externalPlays()) {
+            val key = Triple(row.title, row.artists, row.album)
+            // Cache misses too, even across apps and different reported durations.
+            if (key !in matches) {
+                val track = ExternalTrack(row.title, row.artists, row.album, row.durationMs)
+                matches[key] = match(track, row.startedAt)
+            }
+            matches[key]?.let { updates += it.copy(id = row.id) }
+        }
+        return if (updates.isEmpty()) 0 else dao.updateSongs(updates)
+    }
+
     override suspend fun playTimes() = dao.playTimes()
 
     override suspend fun firstPlayedAt() = dao.firstPlayedAt()

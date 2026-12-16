@@ -61,6 +61,10 @@ class PlayTracker {
         playingSince = if (key != null && playing) nowMs else NOT_PLAYING
     }
 
+    fun setDuration(durationMs: Long) {
+        this.durationMs = durationMs
+    }
+
     /** Forget the song, for example when the session ends. */
     fun clear() {
         key = null
@@ -138,6 +142,11 @@ class PlayWrite(
 ) {
     private var id: Long? = null
     private val mutex = Mutex()
+
+    /** Metadata can arrive after the first checkpoint or while its insert is pending. */
+    suspend fun updateExternalDuration(durationMs: Long) {
+        mutex.withLock { id?.let { repository.updateExternalDuration(it, durationMs) } }
+    }
 
     suspend fun write(listenedMs: Long) = mutex.withLock {
         val saved = id

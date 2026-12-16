@@ -144,6 +144,11 @@
     <string name="lbl_stats_show_ten">Show top 10</string>
     <string name="lbl_stats_show_five">Show top 5</string>
     <string name="lbl_stats_export">Export history as CSV</string>
+    <string name="lbl_stats_external_apps">Other apps…</string>
+    <string name="lbl_stats_external_title">Count plays from other apps</string>
+    <string name="lbl_stats_external_access">Allow notification access so Noxio can count plays from the selected apps.</string>
+    <string name="lbl_stats_external_grant">Grant access</string>
+    <string name="lbl_stats_external_none">No supported music apps are installed.</string>
     <string name="lbl_stats_import">Import CSV</string>
     <string name="lbl_stats_all">All time</string>
     <string name="lbl_stats_import_baseline">Import as your history before Noxio?</string>

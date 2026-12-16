@@ -27,6 +27,7 @@ import androidx.room.Insert
 import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.RoomDatabase
+import androidx.room.Transaction
 import androidx.room.migration.Migration
 
 /**
@@ -119,6 +120,52 @@ interface PlayEventDao {
 
     @Query("UPDATE PlayEvent SET listenedMs = :listenedMs WHERE id = :id")
     suspend fun updateListened(id: Long, listenedMs: Long)
+
+    @Query("UPDATE PlayEvent SET durationMs = :durationMs WHERE id = :id AND songUid LIKE 'ext:%'")
+    suspend fun updateExternalDuration(id: Long, durationMs: Long)
+
+    @Query("SELECT * FROM PlayEvent WHERE songUid LIKE 'ext:%'")
+    suspend fun externalPlays(): List<PlayEvent>
+
+    @Query(
+        "UPDATE PlayEvent SET songUid = :songUid, title = :title, artists = :artists, " +
+            "album = :album, durationMs = :durationMs, filePath = :filePath, " +
+            "albumArtist = :albumArtist, genre = :genre, year = :year " +
+            "WHERE id = :id AND songUid LIKE 'ext:%'",
+    )
+    suspend fun updateSong(
+        id: Long,
+        songUid: String,
+        title: String,
+        artists: String,
+        album: String,
+        durationMs: Long,
+        filePath: String,
+        albumArtist: String,
+        genre: String,
+        year: Int,
+    ): Int
+
+    @Transaction
+    suspend fun updateSongs(events: List<PlayEvent>): Int {
+        var moved = 0
+        for (event in events) {
+            moved +=
+                updateSong(
+                    event.id,
+                    event.songUid,
+                    event.title,
+                    event.artists,
+                    event.album,
+                    event.durationMs,
+                    event.filePath,
+                    event.albumArtist,
+                    event.genre,
+                    event.year,
+                )
+        }
+        return moved
+    }
 
     @Insert suspend fun insertAll(events: List<PlayEvent>)
 

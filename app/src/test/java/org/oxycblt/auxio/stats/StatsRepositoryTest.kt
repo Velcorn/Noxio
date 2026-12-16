@@ -272,6 +272,23 @@ class StatsRepositoryTest {
             return saved.id
         }
 
+        override suspend fun updateExternalDuration(id: Long, durationMs: Long) = error("not used")
+
+        override suspend fun externalPlays(): List<PlayEvent> = error("not used")
+
+        override suspend fun updateSong(
+            id: Long,
+            songUid: String,
+            title: String,
+            artists: String,
+            album: String,
+            durationMs: Long,
+            filePath: String,
+            albumArtist: String,
+            genre: String,
+            year: Int,
+        ): Int = error("not used")
+
         override suspend fun updateListened(id: Long, listenedMs: Long) {
             val index = events.indexOfFirst { it.id == id }
             events[index] = events[index].copy(listenedMs = listenedMs)

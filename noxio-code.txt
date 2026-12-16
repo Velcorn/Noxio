@@ -21,6 +21,8 @@ playback/service/SleepTimerController.kt
 playback/timer/SleepTimer.kt
 playback/timer/SleepTimerMath.kt
 playback/timer/SleepTimerNotification.kt
+stats/ExternalApps.kt
+stats/ExternalPlayRecorder.kt
 stats/PlayRecorder.kt
 stats/PlayTracker.kt
 stats/SafeDocumentWriter.kt

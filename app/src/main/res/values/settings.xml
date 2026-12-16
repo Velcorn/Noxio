@@ -48,6 +48,7 @@
     <string name="set_key_backup_weekday" translatable="false">noxio_backup_weekday</string>
     <string name="set_key_backup_day" translatable="false">noxio_backup_day</string>
     <string name="set_key_backup_hour" translatable="false">noxio_backup_hour</string>
+    <string name="set_key_external_apps" translatable="false">noxio_external_apps</string>
     <string name="set_key_stats_backup_folder" translatable="false">noxio_stats_backup_folder</string>
     <string name="set_key_stats_backup_now" translatable="false">noxio_stats_backup_now</string>
     <string name="set_key_backup_restore" translatable="false">noxio_backup_restore</string>

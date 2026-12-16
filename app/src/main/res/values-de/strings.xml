@@ -349,6 +349,11 @@
     <string name="lbl_stats_show_ten">Top 10 zeigen</string>
     <string name="lbl_stats_show_five">Top 5 zeigen</string>
     <string name="lbl_stats_export">Verlauf als CSV exportieren</string>
+    <string name="lbl_stats_external_apps">Andere Apps…</string>
+    <string name="lbl_stats_external_title">Wiedergaben aus anderen Apps zählen</string>
+    <string name="lbl_stats_external_access">Erlaube den Benachrichtigungszugriff, damit Noxio Wiedergaben aus den ausgewählten Apps zählen kann.</string>
+    <string name="lbl_stats_external_grant">Zugriff gewähren</string>
+    <string name="lbl_stats_external_none">Keine unterstützten Musik-Apps installiert.</string>
     <string name="lbl_stats_import">CSV importieren</string>
     <string name="lbl_stats_all">Gesamt</string>
     <string name="lbl_stats_import_baseline">Als deinen Verlauf vor Noxio importieren?</string>
