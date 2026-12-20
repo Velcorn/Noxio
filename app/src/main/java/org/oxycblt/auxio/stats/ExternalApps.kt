@@ -30,6 +30,7 @@ val KNOWN_STREAMING_APPS =
         "com.apple.android.music",
         "com.amazon.mp3",
         "com.soundcloud.android",
+        "com.meld.app",
     )
 
 data class ExternalTrack(

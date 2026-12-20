@@ -35,7 +35,7 @@ timer** and **tag editing**.
 - **Listening stats:** top artists, albums and songs per week, month, year or all time, picked by week number, month or year,
   a closer look at each, and cards to share or save, opened from Settings. A named **Review** for a year or all time, with a listening clock and listening history charts.
 - **Other apps** in Listening stats can count plays from Qobuz, Spotify, Tidal, Deezer, YouTube Music, Apple Music,
-  Amazon Music and SoundCloud, with Android notification access.
+  Amazon Music, SoundCloud and Meld, with Android notification access.
 - **Tag editing:** deliberately basic, for quick fixes on the phone: title, artists, album, album artists, track and
   date of one song at a time, from Song properties. Playlists follow the song when an edit changes its identity. For
   bigger jobs (many files, covers, lookups) use a real tag editor such as Picard or kid3.
