@@ -62,7 +62,7 @@ timer** and **tag editing**.
   header, so more fits on short screens. The Communicator device check failed and needs investigation.
 - **Changelog:** every Noxio release can be read in the app, under About (bundled, so it works offline).
 - **Credits:** About > Licenses lists Noxio, what it is built on and every library it ships, with the full license texts (bundled).
-- **Look:** pure black theme, rounded UI, a wavy seek bar (can be turned off), a **Cover** accent that colors the player
+- **Look:** pure black theme, rounded UI, a wavy seek bar (can be turned off), a **Cover** accent that colors the whole app
   from the playing song's cover (Android 12+), and a minimal white outline icon next to the default one.
   Neither icon has a background layer, so shape-cutting launchers like Kvaesitso leave them whole.
 - **Explained settings:** an "i" in the header of the less obvious groups (ReplayGain, keyboard, library, backup)

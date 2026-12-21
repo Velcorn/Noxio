@@ -22,13 +22,17 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
-import org.oxycblt.auxio.ui.accent.CoverSchemeSource
-import org.oxycblt.auxio.ui.accent.MaterialCoverSchemeSource
+import org.oxycblt.auxio.ui.accent.BitmapProviderCoverBitmaps
+import org.oxycblt.auxio.ui.accent.CoverBitmaps
+import org.oxycblt.auxio.ui.accent.CoverStore
+import org.oxycblt.auxio.ui.accent.FileCoverStore
 
 @Module
 @InstallIn(SingletonComponent::class)
 interface UIModule {
     @Binds fun settings(uiSettings: UISettingsImpl): UISettings
 
-    @Binds fun coverSchemeSource(source: MaterialCoverSchemeSource): CoverSchemeSource
+    @Binds fun coverBitmaps(source: BitmapProviderCoverBitmaps): CoverBitmaps
+
+    @Binds fun coverStore(store: FileCoverStore): CoverStore
 }

@@ -13,6 +13,11 @@
         <item name="colorSurfaceContainerHigh">@color/m3_ref_palette_dynamic_neutral_variant10</item>
         <item name="colorSurfaceContainerHighest">@color/m3_ref_palette_dynamic_neutral_variant12</item>
     </style>
+    <!-- Noxio: the Cover accent applies its colors over the theme; this puts Black's surface back on top.
+    The containers keep the cover's colors (the fixed palette tones above would stay wallpaper colored). -->
+    <style name="ThemeOverlay.Auxio.CoverBlack" parent="">
+        <item name="colorSurface">@android:color/black</item>
+    </style>
     <style name="Theme.Auxio.Red.Black" parent="Theme.Auxio.Red">
         <item name="colorSurface">@color/red_surface_black</item>
         <item name="colorSurfaceDim">@color/red_surfaceDim_black</item>

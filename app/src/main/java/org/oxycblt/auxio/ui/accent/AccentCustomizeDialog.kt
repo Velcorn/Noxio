@@ -41,8 +41,9 @@ import timber.log.Timber as L
 @AndroidEntryPoint
 class AccentCustomizeDialog :
     ViewBindingMaterialDialogFragment<DialogAccentBinding>(), ClickableListListener<Accent> {
-    private var accentAdapter = AccentAdapter(this)
+    @Inject lateinit var coverTheme: CoverThemeController
     @Inject lateinit var uiSettings: UISettings
+    private val accentAdapter by lazy { AccentAdapter(this, coverTheme.bitmap) }
 
     override fun onCreateBinding(inflater: LayoutInflater) = DialogAccentBinding.inflate(inflater)
 
@@ -57,6 +58,7 @@ class AccentCustomizeDialog :
 
                 L.d("Applying new accent")
                 uiSettings.accent = unlikelyToBeNull(accentAdapter.selectedAccent)
+                coverTheme.onAccentChanged()
                 requireActivity().recreate()
                 dismiss()
             }

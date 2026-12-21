@@ -19,17 +19,21 @@
 package org.oxycblt.auxio.playback
 
 import android.annotation.SuppressLint
+import android.content.res.ColorStateList
 import android.os.Build
 import android.os.Bundle
 import android.text.format.DateUtils
 import android.view.LayoutInflater
 import android.view.View
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.updatePadding
 import androidx.dynamicanimation.animation.SpringForce
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.R as MR
+import com.google.android.material.color.MaterialColors
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlin.math.abs
@@ -58,11 +62,8 @@ import org.oxycblt.auxio.playback.ui.swiper.CoverPagerAdapter
 import org.oxycblt.auxio.playback.ui.swiper.UserAwarePagerCallback
 import org.oxycblt.auxio.ui.UISettings
 import org.oxycblt.auxio.ui.ViewBindingFragment
-import org.oxycblt.auxio.ui.accent.CoverAccentViewModel
-import org.oxycblt.auxio.ui.accent.CoverTint
 import org.oxycblt.auxio.util.collectImmediately
 import org.oxycblt.auxio.util.dampen
-import org.oxycblt.auxio.util.isNight
 import org.oxycblt.auxio.util.recycler
 import org.oxycblt.auxio.util.smoothScrollByPageTo
 import org.oxycblt.auxio.util.systemBarInsetsCompat
@@ -85,7 +86,6 @@ class PlaybackPanelFragment :
     StepperOverlay.Listener {
     private val coverPagerAdapter = CoverPagerAdapter(this)
     @Inject lateinit var uiSettings: UISettings
-    private val coverModel: CoverAccentViewModel by activityViewModels()
     private val playbackModel: PlaybackViewModel by activityViewModels()
     private val detailModel: DetailViewModel by activityViewModels()
     private val listModel: ListViewModel by activityViewModels()
@@ -183,18 +183,33 @@ class PlaybackPanelFragment :
         binding.playbackArtist.setOnLongClickListener(openMenu)
         binding.playbackAlbum?.setOnLongClickListener(openMenu)
 
-        // --- VIEWMODEL SETUP --
         if (uiSettings.accent.isCover) {
-            val tint =
-                CoverTint(
-                    binding.playbackPlayPause,
-                    seekBar = binding.playbackSeekBar,
-                    toggles = listOf(binding.playbackShuffle, binding.playbackRepeat),
-                    skips = listOf(binding.playbackSkipPrev, binding.playbackSkipNext),
+            val primary =
+                MaterialColors.getColor(binding.root, androidx.appcompat.R.attr.colorPrimary)
+            val onSurface = MaterialColors.getColor(binding.root, MR.attr.colorOnSurface)
+            val icons =
+                ColorStateList(
+                    arrayOf(
+                        intArrayOf(-android.R.attr.state_enabled),
+                        intArrayOf(android.R.attr.state_activated),
+                        intArrayOf(android.R.attr.state_checked),
+                        intArrayOf(),
+                    ),
+                    intArrayOf(
+                        ColorUtils.setAlphaComponent(onSurface, 61), // 24%
+                        primary,
+                        primary,
+                        ColorUtils.setAlphaComponent(primary, 153), // 60%
+                    ),
                 )
-            coverModel.onThemeChanged(binding.root.context.isNight)
-            collectImmediately(coverModel.colors, tint::apply)
+            val stroke = ColorStateList.valueOf(ColorUtils.setAlphaComponent(primary, 102)) // 40%
+            for (button in listOf(binding.playbackShuffle, binding.playbackRepeat)) {
+                button.iconTint = icons
+                button.strokeColor = stroke
+            }
         }
+
+        // --- VIEWMODEL SETUP --
         collectImmediately(playbackModel.song, ::updateSong)
         collectImmediately(playbackModel.parent, ::updateParent)
         collectImmediately(playbackModel.positionDs, ::updatePosition)

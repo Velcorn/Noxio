@@ -28,14 +28,21 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.view.WindowCompat
 import androidx.core.view.updatePadding
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 import org.oxycblt.auxio.databinding.ActivityMainBinding
 import org.oxycblt.auxio.playback.PlaybackViewModel
 import org.oxycblt.auxio.playback.state.DeferredPlayback
 import org.oxycblt.auxio.ui.KeyAction
 import org.oxycblt.auxio.ui.KeyboardMode
 import org.oxycblt.auxio.ui.UISettings
+import org.oxycblt.auxio.ui.accent.CoverCrossfade
+import org.oxycblt.auxio.ui.accent.CoverThemeController
+import org.oxycblt.auxio.ui.accent.applyCoverTheme
 import org.oxycblt.auxio.util.isNight
 import org.oxycblt.auxio.util.systemBarInsetsCompat
 import timber.log.Timber as L
@@ -58,6 +65,9 @@ import timber.log.Timber as L
 class MainActivity : AppCompatActivity() {
     private val playbackModel: PlaybackViewModel by viewModels()
     @Inject lateinit var uiSettings: UISettings
+    @Inject lateinit var coverTheme: CoverThemeController
+    private var appliedVersion = 0
+    private var recreatingForCover = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -66,7 +76,32 @@ class MainActivity : AppCompatActivity() {
         val binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         setupEdgeToEdge(binding.root)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                coverTheme.version.collect { version ->
+                    if (
+                        !recreatingForCover &&
+                            version != appliedVersion &&
+                            uiSettings.accent.isCover
+                    ) {
+                        recreatingForCover = true
+                        CoverCrossfade.recreate(this@MainActivity)
+                    }
+                }
+            }
+        }
         L.d("Activity created")
+        CoverCrossfade.fadeIn(this)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (!uiSettings.accent.isCover) return
+        coverTheme.settleNow()
+        if (!recreatingForCover && coverTheme.version.value != appliedVersion) {
+            recreatingForCover = true
+            recreate()
+        }
     }
 
     override fun onResume() {
@@ -129,6 +164,8 @@ class MainActivity : AppCompatActivity() {
             L.d("Applying normal theme [accent ${uiSettings.accent}]")
             setTheme(uiSettings.accent.theme)
         }
+        applyCoverTheme(coverTheme, uiSettings)
+        appliedVersion = coverTheme.version.value
     }
 
     private fun setupEdgeToEdge(contentView: View) {

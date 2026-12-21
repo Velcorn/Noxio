@@ -1,0 +1,208 @@
+/*
+ * Copyright (c) 2026 Auxio Project
+ * CoverThemeControllerTest.kt is part of Auxio.
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+ 
+package org.oxycblt.auxio.ui.accent
+
+import android.graphics.Bitmap
+import io.mockk.every
+import io.mockk.mockk
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.oxycblt.auxio.playback.state.PlaybackStateManager
+import org.oxycblt.auxio.ui.UISettings
+import org.oxycblt.musikr.Song
+import org.oxycblt.musikr.covers.Cover
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [31])
+class CoverThemeControllerTest {
+    private val dispatcher = StandardTestDispatcher()
+    private val a = song(mockk<Cover>())
+    private val b = song(mockk<Cover>())
+    private val c = song(mockk<Cover>())
+    private val bitmapA = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+    private val bitmapB = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888)
+    private val manager = mockk<PlaybackStateManager>(relaxed = true)
+    private var accentIndex = Accent.COVER_INDEX
+    private val settings =
+        mockk<UISettings> { every { accent } answers { Accent.from(accentIndex) } }
+    private val loads = mutableListOf<Song>()
+    private val writes = mutableListOf<Bitmap?>()
+    private var saved: Bitmap? = null
+    private val store =
+        object : CoverStore {
+            override fun read() = saved
+
+            override fun write(bitmap: Bitmap?) {
+                writes.add(bitmap)
+                saved = bitmap
+            }
+        }
+
+    private fun song(art: Cover?) = mockk<Song> { every { cover } returns art }
+
+    private fun controller(
+        fetch: suspend (Song) -> Bitmap? = { if (it === a) bitmapA else bitmapB },
+    ): CoverThemeController {
+        val source =
+            object : CoverBitmaps {
+                override suspend fun load(song: Song): Bitmap? {
+                    loads.add(song)
+                    return fetch(song)
+                }
+            }
+        return CoverThemeController(manager, settings, source, store, CoroutineScope(dispatcher))
+    }
+
+    private fun advance(ms: Long) {
+        dispatcher.scheduler.advanceTimeBy(ms)
+        dispatcher.scheduler.runCurrent()
+    }
+
+    @Test
+    fun waitsOneSecond() {
+        val controller = controller()
+        controller.onSong(a)
+        advance(999)
+        assertEquals(0, controller.version.value)
+        assertEquals(0, loads.size)
+        advance(1)
+        assertEquals(1, controller.version.value)
+        assertSame(bitmapA, writes.single())
+    }
+
+    @Test
+    fun fastSkippingRebuildsOnce() {
+        val controller = controller()
+        controller.onSong(a)
+        advance(500)
+        controller.onSong(b)
+        advance(500)
+        controller.onSong(c)
+        advance(1000)
+        assertEquals(1, controller.version.value)
+        assertEquals(listOf(c), loads)
+    }
+
+    @Test
+    fun sameCoverNoChange() {
+        val controller = controller()
+        controller.onSong(a)
+        advance(1000)
+        controller.onSong(song(a.cover))
+        advance(2000)
+        assertEquals(1, controller.version.value)
+        assertEquals(listOf(a), loads)
+    }
+
+    @Test
+    fun noCoverFallsBack() {
+        val controller = controller()
+        controller.onSong(a)
+        advance(1000)
+        controller.onSong(song(null))
+        advance(1000)
+        assertNull(controller.bitmap)
+        assertEquals(listOf(bitmapA, null), writes)
+        assertEquals(2, controller.version.value)
+    }
+
+    @Test
+    fun failedLoadFallsBack() {
+        val controller = controller { if (it === a) bitmapA else error("Failed to load") }
+        controller.onSong(a)
+        advance(1000)
+        controller.onSong(b)
+        advance(1000)
+        assertNull(controller.bitmap)
+        assertEquals(listOf(bitmapA, null), writes)
+        assertEquals(2, controller.version.value)
+    }
+
+    @Test
+    fun settleNowSkipsDelay() {
+        val controller = controller()
+        controller.onSong(a)
+        controller.settleNow()
+        dispatcher.scheduler.runCurrent()
+        assertEquals(1, controller.version.value)
+        advance(1000)
+        assertEquals(1, writes.size)
+    }
+
+    @Test
+    fun notCoverAccentDoesNothing() {
+        accentIndex = 16
+        val controller = controller()
+        controller.onSong(a)
+        advance(2000)
+        assertEquals(0, controller.version.value)
+        assertEquals(0, loads.size)
+        assertEquals(0, writes.size)
+    }
+
+    @Test
+    fun readsStoreOnStart() {
+        saved = bitmapA
+        val controller = controller()
+        assertSame(bitmapA, controller.bitmap)
+        controller.onSong(null)
+        advance(1000)
+        assertNull(controller.bitmap)
+        assertNull(writes.single())
+    }
+
+    @Test
+    fun switchingAccentDuringPlaybackCancelsAndResyncs() {
+        every { manager.currentSong } returns a
+        val controller = controller()
+        controller.onSong(a)
+        advance(500)
+        accentIndex = 16
+        controller.onAccentChanged()
+        advance(1000)
+        assertEquals(0, loads.size)
+        accentIndex = Accent.COVER_INDEX
+        controller.onAccentChanged()
+        controller.settleNow()
+        dispatcher.scheduler.runCurrent()
+        assertSame(bitmapA, writes.single())
+    }
+
+    @Test
+    fun skippedLoadCannotReplaceCurrentCover() {
+        val delayed = CompletableDeferred<Bitmap>()
+        val controller = controller { if (it === a) delayed.await() else bitmapB }
+        controller.onSong(a)
+        advance(1000)
+        controller.onSong(b)
+        delayed.complete(bitmapA)
+        advance(1000)
+        assertSame(bitmapB, writes.single())
+    }
+}

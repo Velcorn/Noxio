@@ -202,6 +202,8 @@
         </item>
     </style>
 
+    <style name="ThemeOverlay.Auxio.Cover" parent="" />
+
     <style name="ThemeOverlay.Accent" parent="">
         <item name="colorOnPrimary">?attr/colorSurface</item>
     </style>

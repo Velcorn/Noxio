@@ -23,7 +23,6 @@ import android.view.LayoutInflater
 import androidx.core.view.isVisible
 import androidx.fragment.app.activityViewModels
 import dagger.hilt.android.AndroidEntryPoint
-import javax.inject.Inject
 import org.oxycblt.auxio.R
 import org.oxycblt.auxio.databinding.FragmentPlaybackBarBinding
 import org.oxycblt.auxio.list.ListViewModel
@@ -32,12 +31,8 @@ import org.oxycblt.auxio.music.primaryAlbumArtistsOnly
 import org.oxycblt.auxio.music.resolve
 import org.oxycblt.auxio.music.resolveNames
 import org.oxycblt.auxio.ui.KeyboardMode
-import org.oxycblt.auxio.ui.UISettings
 import org.oxycblt.auxio.ui.ViewBindingFragment
-import org.oxycblt.auxio.ui.accent.CoverAccentViewModel
-import org.oxycblt.auxio.ui.accent.CoverTint
 import org.oxycblt.auxio.util.collectImmediately
-import org.oxycblt.auxio.util.isNight
 import org.oxycblt.musikr.Song
 
 /**
@@ -47,8 +42,6 @@ import org.oxycblt.musikr.Song
  */
 @AndroidEntryPoint
 class PlaybackBarFragment : ViewBindingFragment<FragmentPlaybackBarBinding>() {
-    @Inject lateinit var uiSettings: UISettings
-    private val coverModel: CoverAccentViewModel by activityViewModels()
     private val playbackModel: PlaybackViewModel by activityViewModels()
     private val listModel: ListViewModel by activityViewModels()
 
@@ -94,15 +87,6 @@ class PlaybackBarFragment : ViewBindingFragment<FragmentPlaybackBarBinding>() {
         }
 
         // -- VIEWMODEL SETUP ---
-        if (uiSettings.accent.isCover) {
-            val tint =
-                CoverTint(
-                    binding.playbackPlayPause,
-                    progress = binding.playbackProgressBar,
-                )
-            coverModel.onThemeChanged(binding.root.context.isNight)
-            collectImmediately(coverModel.colors, tint::apply)
-        }
         collectImmediately(playbackModel.song, ::updateSong)
         collectImmediately(playbackModel.isPlaying, ::updatePlaying)
         collectImmediately(playbackModel.positionDs, ::updatePosition)
