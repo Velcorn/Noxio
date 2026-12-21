@@ -72,6 +72,7 @@ The user checked these on the Clicks Communicator and they did not work; details
 - Bottom navigation: icon-only home tabs with Settings last, the playing strip and floating search button above them; detail pages use a playing strip and floating search button; no back buttons, gestures only
 - Queue: floating search button with Shuffle queue, Save as playlist and Clear queue on long press; now playing title centered
 - Playback bar with play and next; wavy seek bar while playing
+- Cover accent (Android 12+): the last choice in the accent picker. The playback screen (play/pause, skip buttons, seek bar, shuffle and repeat) and the playing strip fade in 300 ms to a Material color scheme made from the playing song's cover; the rest of the app keeps the wallpaper colors, a song without a cover too. Schemes of the last 16 covers are kept in memory. The song and cache logic is unit tested; the colors were checked on an emulator in dark mode with one album, the screens have no tests.
 - Default tab order Artists, Albums, Songs, Playlists, no Genres tab; no three-dot buttons on list rows (long press opens the item menu); black theme for menus, dialogs, sheets and bars; popup menus have 16dp rounded corners in every theme
 - Icon: Crescent and Sparkle, and a minimal white outline icon switchable in Settings > Appearance
 - About page with Noxio links, the Auxio credit and fork notice; store listing (fastlane) with a Noxio description in English and German, new screenshots and feature graphic, Auxio's changelogs and other languages removed

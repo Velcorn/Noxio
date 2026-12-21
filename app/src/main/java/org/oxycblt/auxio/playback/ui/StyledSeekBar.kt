@@ -20,6 +20,7 @@ package org.oxycblt.auxio.playback.ui
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.res.ColorStateList
 import android.util.AttributeSet
 import androidx.preference.PreferenceManager
 import com.google.android.material.slider.Slider
@@ -46,6 +47,22 @@ constructor(context: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0
     Slider.OnChangeListener {
     private val binding = ViewSeekBarBinding.inflate(context.inflater, this, true)
     private var displayedPositionSecs: Long? = null
+
+    internal val themeActive = binding.seekBarSlider.trackActiveTintList
+    internal val themeInactive = binding.seekBarSlider.trackInactiveTintList
+    private val themeThumb = binding.seekBarSlider.thumbTintList
+    private val themeActiveTick = binding.seekBarSlider.tickActiveTintList
+    private val themeInactiveTick = binding.seekBarSlider.tickInactiveTintList
+
+    fun setTint(active: ColorStateList?, inactive: ColorStateList?) {
+        binding.seekBarSlider.apply {
+            trackActiveTintList = active ?: themeActive
+            trackInactiveTintList = inactive ?: themeInactive
+            thumbTintList = active ?: themeThumb
+            tickActiveTintList = inactive ?: themeActiveTick
+            tickInactiveTintList = active ?: themeInactiveTick
+        }
+    }
 
     init {
         binding.seekBarSlider.addOnSliderTouchListener(this)

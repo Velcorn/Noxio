@@ -66,3 +66,5 @@ tags/TagEdit.kt
 tags/TagEditMigration.kt
 image/ArtistPictures.kt
 playback/service/PlaybackFailures.kt
+ui/accent/CoverColors.kt
+ui/accent/CoverAccentViewModel.kt

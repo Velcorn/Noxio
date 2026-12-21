@@ -41,6 +41,7 @@ private val accentNames =
         R.string.clr_brown,
         R.string.clr_grey,
         R.string.clr_dynamic,
+        R.string.clr_cover,
     )
 
 private val accentThemes =
@@ -62,6 +63,7 @@ private val accentThemes =
         R.style.Theme_Auxio_Brown,
         R.style.Theme_Auxio_Grey,
         R.style.Theme_Auxio_App, // Dynamic colors are on the base theme
+        R.style.Theme_Auxio_App,
     )
 
 private val accentBlackThemes =
@@ -83,6 +85,7 @@ private val accentBlackThemes =
         R.style.Theme_Auxio_Brown_Black,
         R.style.Theme_Auxio_Grey_Black,
         R.style.Theme_Auxio_Black, // Dynamic colors are on the base theme
+        R.style.Theme_Auxio_Black,
     )
 
 private val accentPrimaryColors =
@@ -104,6 +107,7 @@ private val accentPrimaryColors =
         R.color.brown_primary,
         R.color.grey_primary,
         R.color.dynamic_primary,
+        R.color.dynamic_primary,
     )
 
 /**
@@ -115,6 +119,9 @@ private val accentPrimaryColors =
  * @author Alexander Capehart (OxygenCobalt)
  */
 class Accent private constructor(val index: Int) {
+    val isCover: Boolean
+        get() = index == COVER_INDEX
+
     /** The name of this [Accent]. */
     val name: Int
         get() = accentNames[index]
@@ -138,6 +145,8 @@ class Accent private constructor(val index: Int) {
     override fun hashCode() = index.hashCode()
 
     companion object {
+        const val COVER_INDEX = 17
+
         /**
          * Create a new instance.
          *
@@ -157,7 +166,7 @@ class Accent private constructor(val index: Int) {
         val DEFAULT =
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 // Use dynamic coloring on devices that support it.
-                accentThemes.lastIndex
+                accentThemes.lastIndex - 1
             } else {
                 // Use blue everywhere else.
                 5
@@ -168,8 +177,8 @@ class Accent private constructor(val index: Int) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 accentThemes.size
             } else {
-                // Disable the option for a dynamic accent on unsupported devices.
-                accentThemes.size - 1
+                // Disable Dynamic and Cover on unsupported devices.
+                accentThemes.size - 2
             }
     }
 }

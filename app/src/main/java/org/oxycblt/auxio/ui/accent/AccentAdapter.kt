@@ -22,6 +22,7 @@ import android.R as SR
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.R as MR
+import org.oxycblt.auxio.R
 import org.oxycblt.auxio.databinding.ItemAccentBinding
 import org.oxycblt.auxio.list.ClickableListListener
 import org.oxycblt.auxio.util.getAttrColorCompat
@@ -90,6 +91,7 @@ class AccentAdapter(private val listener: ClickableListListener<Accent>) :
  */
 class AccentViewHolder private constructor(private val binding: ItemAccentBinding) :
     RecyclerView.ViewHolder(binding.root) {
+    private var isCover = false
 
     /**
      * Bind new data to this instance.
@@ -98,6 +100,7 @@ class AccentViewHolder private constructor(private val binding: ItemAccentBindin
      * @param listener A [ClickableListListener] to bind interactions to.
      */
     fun bind(accent: Accent, listener: ClickableListListener<Accent>) {
+        isCover = accent.isCover
         listener.bind(accent, this, binding.accent)
         binding.accent.apply {
             // Add a Tooltip based on the content description so that the purpose of this
@@ -114,8 +117,11 @@ class AccentViewHolder private constructor(private val binding: ItemAccentBindin
      */
     fun setSelected(isSelected: Boolean) {
         binding.accent.apply {
+            setIconResource(
+                if (isCover && !isSelected) R.drawable.ic_album_24 else R.drawable.ic_check_24,
+            )
             iconTint =
-                if (isSelected) {
+                if (isSelected || isCover) {
                     context.getAttrColorCompat(MR.attr.colorSurface)
                 } else {
                     context.getColorCompat(SR.color.transparent)

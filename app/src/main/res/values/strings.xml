@@ -591,6 +591,7 @@
     <string name="clr_grey">Grey</string>
     <!-- As in "Dynamic Colors"/Material You theming -->
     <string name="clr_dynamic">Dynamic</string>
+    <string name="clr_cover">Cover</string>
 
     <!-- Format Namespace | Value formatting/plurals -->
     <eat-comment />

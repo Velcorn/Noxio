@@ -56,9 +56,13 @@ import org.oxycblt.auxio.playback.ui.stepper.StepperOverlay
 import org.oxycblt.auxio.playback.ui.swiper.CarouselTransformer
 import org.oxycblt.auxio.playback.ui.swiper.CoverPagerAdapter
 import org.oxycblt.auxio.playback.ui.swiper.UserAwarePagerCallback
+import org.oxycblt.auxio.ui.UISettings
 import org.oxycblt.auxio.ui.ViewBindingFragment
+import org.oxycblt.auxio.ui.accent.CoverAccentViewModel
+import org.oxycblt.auxio.ui.accent.CoverTint
 import org.oxycblt.auxio.util.collectImmediately
 import org.oxycblt.auxio.util.dampen
+import org.oxycblt.auxio.util.isNight
 import org.oxycblt.auxio.util.recycler
 import org.oxycblt.auxio.util.smoothScrollByPageTo
 import org.oxycblt.auxio.util.systemBarInsetsCompat
@@ -80,6 +84,8 @@ class PlaybackPanelFragment :
     StyledSeekBar.Listener,
     StepperOverlay.Listener {
     private val coverPagerAdapter = CoverPagerAdapter(this)
+    @Inject lateinit var uiSettings: UISettings
+    private val coverModel: CoverAccentViewModel by activityViewModels()
     private val playbackModel: PlaybackViewModel by activityViewModels()
     private val detailModel: DetailViewModel by activityViewModels()
     private val listModel: ListViewModel by activityViewModels()
@@ -178,6 +184,17 @@ class PlaybackPanelFragment :
         binding.playbackAlbum?.setOnLongClickListener(openMenu)
 
         // --- VIEWMODEL SETUP --
+        if (uiSettings.accent.isCover) {
+            val tint =
+                CoverTint(
+                    binding.playbackPlayPause,
+                    seekBar = binding.playbackSeekBar,
+                    toggles = listOf(binding.playbackShuffle, binding.playbackRepeat),
+                    skips = listOf(binding.playbackSkipPrev, binding.playbackSkipNext),
+                )
+            coverModel.onThemeChanged(binding.root.context.isNight)
+            collectImmediately(coverModel.colors, tint::apply)
+        }
         collectImmediately(playbackModel.song, ::updateSong)
         collectImmediately(playbackModel.parent, ::updateParent)
         collectImmediately(playbackModel.positionDs, ::updatePosition)
