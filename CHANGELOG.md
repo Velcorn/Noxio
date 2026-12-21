@@ -3,6 +3,13 @@
 Noxio versions follow major.minor.patch: a minor version has new features or changes how the app looks or
 behaves, a patch version only fixes things. Auxio's own history is in its repository.
 
+## v1.37.0
+
+## What's Improved
+- The "Cover" accent now colors the whole app, not only the player. The colors change with a short fade once a new song has played for a second, and stay the same within one album
+- Repeat and shuffle take the cover's color also when they are off
+- The Cover choice in the color scheme picker shows the cover of the song that is playing
+
 ## v1.36.0
 
 ## What's New
