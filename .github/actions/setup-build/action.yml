@@ -39,6 +39,14 @@ runs:
         cache-provider: enhanced
         # dev is the working branch; main supplies caches accessible to release tags too.
         cache-read-only: ${{ github.ref != 'refs/heads/dev' && github.ref != 'refs/heads/main' }}
+    - name: Cache Robolectric Android jars
+      # Robolectric downloads these from Maven Central at test time, outside Gradle's cache;
+      # the download is sometimes refused on CI runners.
+      uses: actions/cache@v6.1.0
+      with:
+        path: ~/.m2/repository/org/robolectric
+        key: robolectric-${{ runner.os }}-${{ hashFiles('app/build.gradle', 'musikr/build.gradle') }}
+        restore-keys: robolectric-${{ runner.os }}-
     - name: Identify native build inputs
       id: native-inputs
       shell: bash
