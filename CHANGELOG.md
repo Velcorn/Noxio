@@ -3,6 +3,11 @@
 Noxio versions follow major.minor.patch: a minor version has new features or changes how the app looks or
 behaves, a patch version only fixes things. Auxio's own history is in its repository.
 
+## v1.36.0
+
+## What's New
+- New "Cover" accent (Android 12 and later): the player and the playing strip take their colors from the cover of the song that is playing and change with every song. Choose it under Settings > Appearance > Color scheme
+
 ## v1.35.0
 
 ## What's New
