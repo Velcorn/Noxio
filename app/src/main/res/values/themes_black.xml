@@ -58,6 +58,17 @@
         <item name="colorSurfaceContainerHigh">@color/deep_purple_surfaceContainerHigh_black</item>
         <item name="colorSurfaceContainerHighest">@color/deep_purple_surfaceContainerHighest_black</item>
     </style>
+
+    <style name="Theme.Auxio.Dracula.Black" parent="Theme.Auxio.Dracula">
+        <item name="colorSurface">@color/dracula_surface_black</item>
+        <item name="colorSurfaceDim">@color/dracula_surfaceDim_black</item>
+        <item name="colorSurfaceBright">@color/dracula_surfaceBright_black</item>
+        <item name="colorSurfaceContainerLowest">@color/dracula_surfaceContainerLowest_black</item>
+        <item name="colorSurfaceContainerLow">@color/dracula_surfaceContainerLow_black</item>
+        <item name="colorSurfaceContainer">@color/dracula_surfaceContainer_black</item>
+        <item name="colorSurfaceContainerHigh">@color/dracula_surfaceContainerHigh_black</item>
+        <item name="colorSurfaceContainerHighest">@color/dracula_surfaceContainerHighest_black</item>
+    </style>
     <style name="Theme.Auxio.Indigo.Black" parent="Theme.Auxio.Indigo">
         <item name="colorSurface">@color/indigo_surface_black</item>
         <item name="colorSurfaceDim">@color/indigo_surfaceDim_black</item>

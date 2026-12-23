@@ -41,7 +41,7 @@ class AccentAdapter(private val listener: ClickableListListener<Accent>) :
     var selectedAccent: Accent? = null
         private set
 
-    override fun getItemCount() = Accent.MAX
+    override fun getItemCount() = Accent.available.size
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
         AccentViewHolder.from(parent)
@@ -54,12 +54,12 @@ class AccentAdapter(private val listener: ClickableListListener<Accent>) :
         position: Int,
         payloads: MutableList<Any>,
     ) {
-        val item = Accent.from(position)
+        val item = Accent.available[position]
         if (payloads.isEmpty()) {
             // Not a re-selection, re-bind with new data.
             holder.bind(item, listener)
         }
-        holder.setSelected(item == selectedAccent)
+        holder.setSelected(item, item == selectedAccent)
     }
 
     /**
@@ -74,9 +74,14 @@ class AccentAdapter(private val listener: ClickableListListener<Accent>) :
         }
 
         // Update ViewHolders for the old selected accent and new selected accent.
-        selectedAccent?.let { old -> notifyItemChanged(old.index, PAYLOAD_SELECTION_CHANGED) }
+        selectedAccent?.let(::notifySelectionChanged)
         selectedAccent = accent
-        notifyItemChanged(accent.index, PAYLOAD_SELECTION_CHANGED)
+        notifySelectionChanged(accent)
+    }
+
+    private fun notifySelectionChanged(accent: Accent) {
+        val position = Accent.available.indexOf(accent)
+        if (position >= 0) notifyItemChanged(position, PAYLOAD_SELECTION_CHANGED)
     }
 
     private companion object {
@@ -91,8 +96,6 @@ class AccentAdapter(private val listener: ClickableListListener<Accent>) :
  */
 class AccentViewHolder private constructor(private val binding: ItemAccentBinding) :
     RecyclerView.ViewHolder(binding.root) {
-    private var isCover = false
-
     /**
      * Bind new data to this instance.
      *
@@ -100,7 +103,6 @@ class AccentViewHolder private constructor(private val binding: ItemAccentBindin
      * @param listener A [ClickableListListener] to bind interactions to.
      */
     fun bind(accent: Accent, listener: ClickableListListener<Accent>) {
-        isCover = accent.isCover
         listener.bind(accent, this, binding.accent)
         binding.accent.apply {
             // Add a Tooltip based on the content description so that the purpose of this
@@ -115,16 +117,21 @@ class AccentViewHolder private constructor(private val binding: ItemAccentBindin
      *
      * @param isSelected Whether this [Accent] is currently selected.
      */
-    fun setSelected(isSelected: Boolean) {
+    fun setSelected(accent: Accent, isSelected: Boolean) {
         binding.accent.apply {
             setIconResource(
-                if (isCover && !isSelected) R.drawable.ic_album_24 else R.drawable.ic_check_24,
+                when {
+                    isSelected -> R.drawable.ic_check_24
+                    accent.isCover -> R.drawable.ic_album_24
+                    accent.isDracula -> R.drawable.ic_dot_24
+                    else -> R.drawable.ic_check_24
+                },
             )
             iconTint =
-                if (isSelected || isCover) {
-                    context.getAttrColorCompat(MR.attr.colorSurface)
-                } else {
-                    context.getColorCompat(SR.color.transparent)
+                when {
+                    isSelected || accent.isCover -> context.getAttrColorCompat(MR.attr.colorSurface)
+                    accent.isDracula -> context.getColorCompat(R.color.dracula_tertiary)
+                    else -> context.getColorCompat(SR.color.transparent)
                 }
         }
     }

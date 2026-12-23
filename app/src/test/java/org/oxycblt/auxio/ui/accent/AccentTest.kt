@@ -32,21 +32,36 @@ class AccentTest {
     @Test
     @Config(sdk = [31])
     fun coverIsLastAndUsesDynamicTheme() {
-        assertEquals(18, Accent.MAX)
+        assertEquals((0..15).toList() + 18 + 16 + 17, Accent.available.map { it.index })
         assertEquals(16, Accent.DEFAULT)
+        assertEquals(16, Accent.from(16).index)
         val cover = Accent.from(17)
+        assertEquals(17, cover.index)
         assertTrue(cover.isCover)
         assertEquals(R.style.Theme_Auxio_App, cover.theme)
         assertEquals(R.style.Theme_Auxio_Black, cover.blackTheme)
         assertEquals(R.string.clr_cover, cover.name)
         assertFalse(Accent.from(16).isCover)
+        assertFalse(cover.isDracula)
+
+        val dracula = Accent.from(18)
+        assertEquals(18, dracula.index)
+        assertTrue(dracula.isDracula)
+        assertEquals(R.string.clr_dracula, dracula.name)
+        assertEquals(R.style.Theme_Auxio_Dracula, dracula.theme)
+        assertEquals(R.style.Theme_Auxio_Dracula_Black, dracula.blackTheme)
+        assertEquals(R.color.dracula_primary, dracula.primary)
     }
 
     @Test
     @Config(sdk = [30])
     fun coverAndDynamicHiddenBeforeS() {
-        assertEquals(16, Accent.MAX)
+        assertEquals((0..15).toList() + 18, Accent.available.map { it.index })
+        assertEquals(5, Accent.DEFAULT)
         assertEquals(5, Accent.from(17).index)
         assertEquals(5, Accent.from(16).index)
+        assertEquals(18, Accent.from(18).index)
+        assertEquals(5, Accent.from(19).index)
+        assertEquals(5, Accent.from(-1).index)
     }
 }

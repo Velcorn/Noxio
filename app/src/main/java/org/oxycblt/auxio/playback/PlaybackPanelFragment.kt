@@ -64,6 +64,7 @@ import org.oxycblt.auxio.ui.UISettings
 import org.oxycblt.auxio.ui.ViewBindingFragment
 import org.oxycblt.auxio.util.collectImmediately
 import org.oxycblt.auxio.util.dampen
+import org.oxycblt.auxio.util.getColorCompat
 import org.oxycblt.auxio.util.recycler
 import org.oxycblt.auxio.util.smoothScrollByPageTo
 import org.oxycblt.auxio.util.systemBarInsetsCompat
@@ -206,6 +207,12 @@ class PlaybackPanelFragment :
             for (button in listOf(binding.playbackShuffle, binding.playbackRepeat)) {
                 button.iconTint = icons
                 button.strokeColor = stroke
+            }
+        } else if (uiSettings.accent.isDracula) {
+            for (button in listOf(binding.playbackShuffle, binding.playbackRepeat)) {
+                button.iconTint = button.context.getColorCompat(R.color.sel_checkable_icon_tertiary)
+                button.strokeColor =
+                    button.context.getColorCompat(R.color.sel_checkable_outline_tertiary)
             }
         }
 

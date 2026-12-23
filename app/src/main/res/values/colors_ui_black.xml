@@ -36,6 +36,16 @@
     <color name="deep_purple_surfaceContainerHigh_black">#161417</color>
     <color name="deep_purple_surfaceContainerHighest_black">#1b1a1d</color>
 
+    <!-- Noxio, palette from draculatheme.com (dark: Dracula, light: Alucard). -->
+    <color name="dracula_surface_black">#000000</color>
+    <color name="dracula_surfaceDim_black">#000000</color>
+    <color name="dracula_surfaceBright_black">#21222C</color>
+    <color name="dracula_surfaceContainerLowest_black">#000000</color>
+    <color name="dracula_surfaceContainerLow_black">#0E0F13</color>
+    <color name="dracula_surfaceContainer_black">#121318</color>
+    <color name="dracula_surfaceContainerHigh_black">#191A21</color>
+    <color name="dracula_surfaceContainerHighest_black">#21222C</color>
+
     <color name="indigo_surface_black">#000000</color>
     <color name="indigo_surfaceDim_black">#000000</color>
     <color name="indigo_surfaceBright_black">#1c1c1f</color>

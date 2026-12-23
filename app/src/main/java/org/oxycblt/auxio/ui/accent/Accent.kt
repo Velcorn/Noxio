@@ -42,6 +42,7 @@ private val accentNames =
         R.string.clr_grey,
         R.string.clr_dynamic,
         R.string.clr_cover,
+        R.string.clr_dracula,
     )
 
 private val accentThemes =
@@ -64,6 +65,7 @@ private val accentThemes =
         R.style.Theme_Auxio_Grey,
         R.style.Theme_Auxio_App, // Dynamic colors are on the base theme
         R.style.Theme_Auxio_App,
+        R.style.Theme_Auxio_Dracula,
     )
 
 private val accentBlackThemes =
@@ -86,6 +88,7 @@ private val accentBlackThemes =
         R.style.Theme_Auxio_Grey_Black,
         R.style.Theme_Auxio_Black, // Dynamic colors are on the base theme
         R.style.Theme_Auxio_Black,
+        R.style.Theme_Auxio_Dracula_Black,
     )
 
 private val accentPrimaryColors =
@@ -108,6 +111,7 @@ private val accentPrimaryColors =
         R.color.grey_primary,
         R.color.dynamic_primary,
         R.color.dynamic_primary,
+        R.color.dracula_primary,
     )
 
 /**
@@ -121,6 +125,9 @@ private val accentPrimaryColors =
 class Accent private constructor(val index: Int) {
     val isCover: Boolean
         get() = index == COVER_INDEX
+
+    val isDracula: Boolean
+        get() = index == DRACULA_INDEX
 
     /** The name of this [Accent]. */
     val name: Int
@@ -145,40 +152,30 @@ class Accent private constructor(val index: Int) {
     override fun hashCode() = index.hashCode()
 
     companion object {
+        // Settings persist these indices independently of picker order.
+        const val DYNAMIC_INDEX = 16
         const val COVER_INDEX = 17
+        const val DRACULA_INDEX = 18
 
-        /**
-         * Create a new instance.
-         *
-         * @param index The unique number for this particular accent.
-         * @return A new [Accent] with the specified [index]. If [index] is not within the range of
-         *   valid accents, [index] will be [DEFAULT] instead.
-         */
-        fun from(index: Int): Accent {
-            if (index !in 0 until MAX) {
-                L.w("Accent is out of bounds [idx: $index]")
-                return Accent(DEFAULT)
+        val DEFAULT = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) DYNAMIC_INDEX else 5
+
+        val available: List<Accent> = buildList {
+            for (index in 0 until DYNAMIC_INDEX) add(Accent(index))
+            add(Accent(DRACULA_INDEX))
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                add(Accent(DYNAMIC_INDEX))
+                add(Accent(COVER_INDEX))
             }
-            return Accent(index)
         }
 
-        /** The default accent. */
-        val DEFAULT =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                // Use dynamic coloring on devices that support it.
-                accentThemes.lastIndex - 1
-            } else {
-                // Use blue everywhere else.
-                5
-            }
-
-        /** The amount of valid accents. */
-        val MAX =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                accentThemes.size
-            } else {
-                // Disable Dynamic and Cover on unsupported devices.
-                accentThemes.size - 2
-            }
+        fun from(index: Int): Accent {
+            available
+                .firstOrNull { it.index == index }
+                ?.let {
+                    return it
+                }
+            L.w("Accent is out of bounds [idx: $index]")
+            return Accent(DEFAULT)
+        }
     }
 }

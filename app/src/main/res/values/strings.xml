@@ -592,6 +592,7 @@
     <!-- As in "Dynamic Colors"/Material You theming -->
     <string name="clr_dynamic">Dynamic</string>
     <string name="clr_cover">Cover</string>
+    <string name="clr_dracula">Dracula</string>
 
     <!-- Format Namespace | Value formatting/plurals -->
     <eat-comment />
