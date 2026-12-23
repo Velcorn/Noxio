@@ -3,6 +3,14 @@
 Noxio versions follow major.minor.patch: a minor version has new features or changes how the app looks or
 behaves, a patch version only fixes things. Auxio's own history is in its repository.
 
+## v1.38.0
+
+## What's New
+- New Dracula color scheme with purple, pink and cyan. Turn on the black theme for a pure black version; in light mode it uses Dracula's official light colors. Choose it under Settings > Appearance > Color scheme
+
+## What's Improved
+- Cover accent: black-and-white covers now give a grey color scheme instead of a blue one
+
 ## v1.37.1
 
 ## What's Improved
