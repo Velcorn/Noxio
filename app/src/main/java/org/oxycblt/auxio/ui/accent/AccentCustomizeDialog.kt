@@ -43,7 +43,7 @@ class AccentCustomizeDialog :
     ViewBindingMaterialDialogFragment<DialogAccentBinding>(), ClickableListListener<Accent> {
     @Inject lateinit var coverTheme: CoverThemeController
     @Inject lateinit var uiSettings: UISettings
-    private val accentAdapter by lazy { AccentAdapter(this, coverTheme.bitmap) }
+    private val accentAdapter = AccentAdapter(this)
 
     override fun onCreateBinding(inflater: LayoutInflater) = DialogAccentBinding.inflate(inflater)
 

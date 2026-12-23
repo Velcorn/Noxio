@@ -19,15 +19,7 @@
 package org.oxycblt.auxio.ui.accent
 
 import android.R as SR
-import android.graphics.Bitmap
-import android.graphics.Color
-import android.graphics.PorterDuff
-import android.graphics.drawable.InsetDrawable
-import android.graphics.drawable.LayerDrawable
-import android.view.Gravity
 import android.view.ViewGroup
-import androidx.appcompat.content.res.AppCompatResources
-import androidx.core.graphics.drawable.RoundedBitmapDrawableFactory
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.R as MR
 import org.oxycblt.auxio.R
@@ -43,10 +35,8 @@ import org.oxycblt.auxio.util.inflater
  * @param listener A [ClickableListListener] to bind interactions to.
  * @author Alexander Capehart (OxygenCobalt)
  */
-class AccentAdapter(
-    private val listener: ClickableListListener<Accent>,
-    private val cover: Bitmap?,
-) : RecyclerView.Adapter<AccentViewHolder>() {
+class AccentAdapter(private val listener: ClickableListListener<Accent>) :
+    RecyclerView.Adapter<AccentViewHolder>() {
     /** The currently selected [Accent]. */
     var selectedAccent: Accent? = null
         private set
@@ -67,7 +57,7 @@ class AccentAdapter(
         val item = Accent.from(position)
         if (payloads.isEmpty()) {
             // Not a re-selection, re-bind with new data.
-            holder.bind(item, listener, cover)
+            holder.bind(item, listener)
         }
         holder.setSelected(item == selectedAccent)
     }
@@ -102,7 +92,6 @@ class AccentAdapter(
 class AccentViewHolder private constructor(private val binding: ItemAccentBinding) :
     RecyclerView.ViewHolder(binding.root) {
     private var isCover = false
-    private var artwork: Bitmap? = null
 
     /**
      * Bind new data to this instance.
@@ -110,9 +99,8 @@ class AccentViewHolder private constructor(private val binding: ItemAccentBindin
      * @param accent The new [Accent] to bind.
      * @param listener A [ClickableListListener] to bind interactions to.
      */
-    fun bind(accent: Accent, listener: ClickableListListener<Accent>, cover: Bitmap?) {
+    fun bind(accent: Accent, listener: ClickableListListener<Accent>) {
         isCover = accent.isCover
-        artwork = if (isCover) cover else null
         listener.bind(accent, this, binding.accent)
         binding.accent.apply {
             // Add a Tooltip based on the content description so that the purpose of this
@@ -129,33 +117,6 @@ class AccentViewHolder private constructor(private val binding: ItemAccentBindin
      */
     fun setSelected(isSelected: Boolean) {
         binding.accent.apply {
-            val bitmap = artwork
-            if (bitmap != null) {
-                icon = null
-                val image =
-                    RoundedBitmapDrawableFactory.create(resources, bitmap).apply {
-                        isCircular = true
-                    }
-                val inset = resources.getDimensionPixelSize(R.dimen.spacing_tiny)
-                val tile = InsetDrawable(image, inset)
-                foreground =
-                    if (isSelected) {
-                        image.setColorFilter(0x66000000, PorterDuff.Mode.SRC_ATOP)
-                        val check =
-                            requireNotNull(
-                                    AppCompatResources.getDrawable(context, R.drawable.ic_check_24),
-                                )
-                                .mutate()
-                        check.setTint(Color.WHITE)
-                        LayerDrawable(arrayOf(tile, check)).apply {
-                            setLayerGravity(1, Gravity.CENTER)
-                        }
-                    } else {
-                        tile
-                    }
-                return
-            }
-            foreground = null
             setIconResource(
                 if (isCover && !isSelected) R.drawable.ic_album_24 else R.drawable.ic_check_24,
             )

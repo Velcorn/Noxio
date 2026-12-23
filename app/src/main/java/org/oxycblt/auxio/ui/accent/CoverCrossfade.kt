@@ -18,17 +18,24 @@
  
 package org.oxycblt.auxio.ui.accent
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.graphics.Bitmap
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.view.MotionEvent
 import android.view.PixelCopy
 import android.view.ViewGroup
+import android.view.animation.LinearInterpolator
 import android.widget.ImageView
 import androidx.core.graphics.createBitmap
+import androidx.core.view.doOnPreDraw
 
 object CoverCrossfade {
+    private const val FADE_MS = 1200L
+    private const val TOUCH_FADE_MS = 100L
+
     private var snapshot: Bitmap? = null
 
     fun recreate(activity: Activity) {
@@ -56,6 +63,7 @@ object CoverCrossfade {
         )
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     fun fadeIn(activity: Activity) {
         val bitmap = snapshot ?: return
         snapshot = null
@@ -70,9 +78,31 @@ object CoverCrossfade {
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.MATCH_PARENT,
         )
-        overlay.animate().alpha(0f).setDuration(300).withEndAction {
-            decor.removeView(overlay)
-            overlay.setImageDrawable(null)
+        // Fade the snapshot quickly so it doesn't ghost over a scrolling list.
+        var touched = false
+        overlay.setOnTouchListener { _, event ->
+            if (event.action == MotionEvent.ACTION_DOWN) {
+                touched = true
+                overlay.animate().cancel()
+                fadeOut(decor, overlay, TOUCH_FADE_MS)
+            }
+            false
         }
+        // Wait for the rebuilt screen to draw so slow initial frames don't eat into the fade.
+        overlay.doOnPreDraw {
+            overlay.postOnAnimation { if (!touched) fadeOut(decor, overlay, FADE_MS) }
+        }
+    }
+
+    private fun fadeOut(decor: ViewGroup, overlay: ImageView, duration: Long) {
+        overlay
+            .animate()
+            .alpha(0f)
+            .setDuration(duration)
+            .setInterpolator(LinearInterpolator())
+            .withEndAction {
+                decor.removeView(overlay)
+                overlay.setImageDrawable(null)
+            }
     }
 }
