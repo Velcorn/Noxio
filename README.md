@@ -35,21 +35,23 @@ timer** and **tag editing**.
 - **Listening stats:** top artists, albums and songs per week, month, year or all time, picked by week number, month or year,
   a closer look at each, and cards to share or save, opened from Settings. A named **Review** for a year or all time, with a listening clock and listening history charts.
 - **Other apps** in Listening stats can count plays from Qobuz, Spotify, Tidal, Deezer, YouTube Music, Apple Music,
-  Amazon Music, SoundCloud and Meld, with Android notification access.
+  Amazon Music and SoundCloud, with Android notification access.
 - **Tag editing:** deliberately basic, for quick fixes on the phone: title, artists, album, album artists, track and
   date of one song at a time, from Song properties. Playlists follow the song when an edit changes its identity. For
   bigger jobs (many files, covers, lookups) use a real tag editor such as Picard or kid3.
 - **Backup:** settings, listening history and playlists as `Noxio_Backup_YYYY-MM-DD_HH-MM-SS.zip`, daily, weekly
   or monthly, the last five kept. A backup with much less than your biggest one is not written on its own: you get a
   warning and confirm it. Restore shows what's inside first and applies the restored theme right away.
-- **Queue and playlists:** the song that played is ready right after a restart, before the library has loaded. The queue
-  has its own search button (a long press shuffles, saves or clears it), opens at the song that plays, opens with a swipe up on the player, and can be cleared or saved
-  as a playlist. Playlists can be searched, sorted and have songs taken out,
-  with no song added twice and duplicates removed in one go. Play next keeps its place when shuffle is turned off.
+- **Queue:** the song that played is ready right after a restart, before the library has loaded. A swipe up on the player
+  opens the queue, which can be searched, shuffled, cleared or saved as a playlist. Play next keeps its place when shuffle is turned off.
+- **Playlists** can be searched and sorted, no song is added twice, and duplicates go in one tap.
+- **Search:** the best matches come first, and the settings can be searched too.
+- **Pause for other sounds:** playback pauses for apps that don't ask Android for it, like voice messages in Element,
+  and goes on afterwards (can be turned off).
 - **Playback errors:** a toast names a song that cannot play; it is skipped, and playback stops if a whole queue pass fails.
 - **Keyboard phones:** with a hardware keyboard (automatic, or on/off in Appearance) the screen loses its buttons,
   rows and tabs: type to search, Space plays, Ctrl plus a letter does the rest (Ctrl+H lists them). Without
-  a keyboard the search row stays, so it can always be switched off. The Communicator device check failed and needs investigation.
+  a keyboard the search row stays, so it can always be switched off.
 - **One-handed layout:** icon-only tabs at the bottom with Settings as the last tab, the playing strip above
   them and a floating search button; no back or three-dot buttons, long presses and gestures instead (all in
   [docs/GESTURES.md](docs/GESTURES.md)).
@@ -59,7 +61,7 @@ timer** and **tag editing**.
   estimated, so they count for totals and weeks, not for days listened (their first and last play are marked with ≈).
 - **Artist visibility:** Library settings can hide song-only artists or secondary album artists, crediting albums and songs to the first album artist.
 - **Short and square screens:** a compact player, totals in the stats title row and a lower album
-  header, so more fits on short screens. The Communicator device check failed and needs investigation.
+  header, so more fits on short screens. This and the keyboard mode did not work yet when tried on a Clicks Communicator.
 - **Changelog:** every Noxio release can be read in the app, under About (bundled, so it works offline).
 - **Credits:** About > Licenses lists Noxio, what it is built on and every library it ships, with the full license texts (bundled).
 - **Look:** pure black theme, rounded UI, a wavy seek bar (can be turned off), a **Dracula** color scheme, a **Cover** accent
@@ -95,10 +97,11 @@ widgets, completely private and offline. Progress and device issues that need in
 
 ## Screenshots
 
-Black theme on a Pixel 9 sized emulator, with a made up library and listening history.
+Black theme with the Cover accent on a Pixel 9 sized emulator, with an example library and a made up listening history.
 
 <table>
 <tr><td align="center" width="20%"><img src="docs/screenshots/08-sleep-timer.png" alt="Sleep timer"><br><sub>Sleep timer</sub></td><td align="center" width="20%"><img src="docs/screenshots/02-player.png" alt="Now playing"><br><sub>Now playing</sub></td><td align="center" width="20%"><img src="docs/screenshots/01-home.png" alt="Home"><br><sub>Home</sub></td><td align="center" width="20%"><img src="docs/screenshots/03-queue.png" alt="Queue"><br><sub>Queue</sub></td><td align="center" width="20%"><img src="docs/screenshots/04-album.png" alt="Album"><br><sub>Album</sub></td></tr>
+<tr><td align="center" width="20%"><img src="docs/screenshots/19-cover-album.png" alt="Cover accent: another album"><br><sub>Cover accent: another album</sub></td><td align="center" width="20%"><img src="docs/screenshots/20-cover-player.png" alt="Cover accent: player"><br><sub>Cover accent: player</sub></td><td align="center" width="20%"><img src="docs/screenshots/16-color-schemes.png" alt="Color schemes"><br><sub>Color schemes</sub></td><td align="center" width="20%"><img src="docs/screenshots/17-dracula-home.png" alt="Dracula: home"><br><sub>Dracula: home</sub></td><td align="center" width="20%"><img src="docs/screenshots/18-dracula-player.png" alt="Dracula: player"><br><sub>Dracula: player</sub></td></tr>
 <tr><td align="center" width="20%"><img src="docs/screenshots/10-search.png" alt="Search"><br><sub>Search</sub></td><td align="center" width="20%"><img src="docs/screenshots/09-backup.png" alt="Backup"><br><sub>Backup</sub></td><td align="center" width="20%"><img src="docs/screenshots/05-stats.png" alt="Stats"><br><sub>Stats</sub></td><td align="center" width="20%"><img src="docs/screenshots/06-stats-item.png" alt="Song stats"><br><sub>Song stats</sub></td><td align="center" width="20%"><img src="docs/screenshots/07-share-card.png" alt="Share card"><br><sub>Share card</sub></td></tr>
 <tr><td align="center" width="20%"><img src="docs/screenshots/11-review-year-clock.png" alt="Yearly review: clock"><br><sub>Yearly review: clock</sub></td><td align="center" width="20%"><img src="docs/screenshots/12-review-year-summary.png" alt="Yearly review: summary"><br><sub>Yearly review: summary</sub></td><td align="center" width="20%"><img src="docs/screenshots/13-review-all-time.png" alt="All-time review"><br><sub>All-time review</sub></td><td align="center" width="20%"><img src="docs/screenshots/14-review-all-time-years.png" alt="All-time review: years"><br><sub>All-time review: years</sub></td><td align="center" width="20%"><img src="docs/screenshots/15-review-all-time-summary.png" alt="All-time review: summary"><br><sub>All-time review: summary</sub></td></tr>
 </table>
