@@ -18,9 +18,16 @@
  
 package org.oxycblt.auxio.stats
 
+import android.content.Context
+import androidx.preference.PreferenceManager
+import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.oxycblt.auxio.R
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 class ExternalAppsTest {
     private val track = ExternalTrack("Song", "Artist", "Album", 100_000)
@@ -107,5 +114,32 @@ class ExternalAppsTest {
             ),
             externalPlayEvent("app", raw, 123),
         )
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class EnabledExternalAppsTest {
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+    private val key = context.getString(R.string.set_key_external_apps)
+
+    @Test
+    fun noSavedSelectionEnablesAllKnownApps() {
+        prefs.edit().remove(key).apply()
+        assertEquals(KNOWN_STREAMING_APPS.toSet(), context.enabledExternalApps())
+    }
+
+    @Test
+    fun ignoresRemovedAppsInASavedSelection() {
+        val known = "com.spotify.music"
+        prefs.edit().putStringSet(key, setOf("com.meld.app", known)).apply()
+        assertEquals(setOf(known), context.enabledExternalApps())
+    }
+
+    @Test
+    fun anExplicitlyEmptySelectionEnablesNothing() {
+        prefs.edit().putStringSet(key, emptySet()).apply()
+        assertEquals(emptySet<String>(), context.enabledExternalApps())
     }
 }

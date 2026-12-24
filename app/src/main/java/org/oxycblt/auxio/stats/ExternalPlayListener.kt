@@ -225,4 +225,4 @@ class ExternalPlayListener : NotificationListenerService(), MusicRepository.Upda
 internal fun Context.enabledExternalApps(): Set<String> =
     PreferenceManager.getDefaultSharedPreferences(this)
         .getStringSet(getString(R.string.set_key_external_apps), null)
-        ?: KNOWN_STREAMING_APPS.toSet()
+        ?.intersect(KNOWN_STREAMING_APPS) ?: KNOWN_STREAMING_APPS.toSet()
