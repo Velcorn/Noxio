@@ -3,6 +3,11 @@
 Noxio versions follow major.minor.patch: a minor version has new features or changes how the app looks or
 behaves, a patch version only fixes things. Auxio's own history is in its repository.
 
+## v1.39.0
+
+## What's Changed
+- Listening stats no longer count plays from Meld. Plays that were already counted stay in your history
+
 ## v1.38.0
 
 ## What's New
