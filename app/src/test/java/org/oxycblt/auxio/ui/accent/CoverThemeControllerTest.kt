@@ -18,7 +18,9 @@
  
 package org.oxycblt.auxio.ui.accent
 
+import android.app.Activity
 import android.graphics.Bitmap
+import android.util.TypedValue
 import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
@@ -26,14 +28,18 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.oxycblt.auxio.list.adapter.UpdateInstructions
 import org.oxycblt.auxio.playback.state.PlaybackStateManager
+import org.oxycblt.auxio.playback.state.QueueChange
 import org.oxycblt.auxio.ui.UISettings
 import org.oxycblt.musikr.Song
 import org.oxycblt.musikr.covers.Cover
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -204,5 +210,52 @@ class CoverThemeControllerTest {
         delayed.complete(bitmapA)
         advance(1000)
         assertSame(bitmapB, writes.single())
+    }
+
+    @Test
+    fun playbackCallbacksFollowTheManagersCurrentSong() {
+        val controller = controller()
+        val queue = listOf(b, c, a)
+        every { manager.currentSong } returns a
+        controller.onNewPlayback(null, queue, 0, false)
+        advance(1000)
+        assertEquals(listOf(a), loads)
+        every { manager.currentSong } returns b
+        controller.onIndexMoved(1)
+        advance(1000)
+        assertEquals(listOf(a, b), loads)
+        every { manager.currentSong } returns c
+        controller.onQueueChanged(
+            queue,
+            2,
+            QueueChange(QueueChange.Type.MAPPING, UpdateInstructions.Diff),
+        )
+        advance(1000)
+        assertEquals(listOf(a, b), loads)
+        controller.onQueueChanged(
+            queue,
+            2,
+            QueueChange(QueueChange.Type.SONG, UpdateInstructions.Diff),
+        )
+        advance(1000)
+        assertEquals(listOf(a, b, c), loads)
+    }
+
+    @Test
+    fun applyingWithoutCoverAccentOrBitmapLeavesThemeAlone() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        activity.theme.setTo(activity.resources.newTheme())
+        val surface = com.google.android.material.R.attr.colorSurface
+        assertFalse(activity.theme.resolveAttribute(surface, TypedValue(), true))
+
+        activity.applyCoverTheme(controller(), settings)
+        assertFalse(activity.theme.resolveAttribute(surface, TypedValue(), true))
+
+        saved = bitmapA
+        val withCover = controller()
+        accentIndex = 16
+        activity.applyCoverTheme(withCover, settings)
+        assertFalse(activity.theme.resolveAttribute(surface, TypedValue(), true))
+        activity.finish()
     }
 }

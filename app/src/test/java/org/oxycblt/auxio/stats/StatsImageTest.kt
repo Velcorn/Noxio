@@ -20,12 +20,16 @@ package org.oxycblt.auxio.stats
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import java.util.Calendar
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -125,5 +129,41 @@ class StatsImageTest {
     fun footerTextsThatAreTooLongTogetherGetSmallerButNotTiny() {
         assertEquals(0.8f, StatsImage.footerScale(1000f, 800f), 0.001f)
         assertEquals(StatsImage.MIN_FOOTER_SCALE, StatsImage.footerScale(4000f, 800f))
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun yearHeatLevelsChangeTheSharedImage() {
+        val day =
+            Calendar.getInstance()
+                .apply {
+                    clear()
+                    set(2026, Calendar.MAY, 12)
+                }
+                .timeInMillis
+        val base = itemContent(0, 0).copy(heatYear = 2026)
+        val image = StatsImage.renderItem(context, base.copy(heatLevels = mapOf(day to 4)))
+        assertEquals(StatsImage.WIDTH, image.width)
+        assertEquals(StatsImage.HEIGHT, image.height)
+        assertFalse(image.sameAs(StatsImage.renderItem(context, base)))
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun withoutTilesTheFifthRowIsVisible() {
+        val card = itemContent(5, 0).copy(tiles = emptyList())
+        val image = StatsImage.renderItem(context, card)
+        val shorter = StatsImage.renderItem(context, card.copy(rows = card.rows.take(4)))
+        assertFalse(image.sameAs(shorter))
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun aTwoLineNameLeavesRoomForOnlyOneSubtitle() {
+        val card = itemContent(0, 0, "A Long Song Name That Needs A Second Line")
+        val image = StatsImage.renderItem(context, card)
+        val oneLine = StatsImage.renderItem(context, card.copy(lines = card.lines.take(1)))
+        assertTrue(image.sameAs(oneLine))
+        assertFalse(image.sameAs(StatsImage.renderItem(context, card.copy(lines = emptyList()))))
     }
 }

@@ -18,10 +18,13 @@
  
 package org.oxycblt.auxio.stats
 
+import android.content.ContentResolver
 import android.content.Context
 import androidx.documentfile.provider.DocumentFile
 import androidx.documentfile.provider.NoRoomFolder
 import androidx.test.core.app.ApplicationProvider
+import io.mockk.every
+import io.mockk.mockk
 import java.io.File
 import java.io.IOException
 import org.junit.Assert.assertEquals
@@ -79,6 +82,7 @@ class SafeDocumentWriterTest {
         write("the last good backup")
         val written =
             SafeDocumentWriter.write(context, dir(), name, mime) {
+                it.write("partial".toByteArray())
                 throw IllegalStateException("the export broke")
             }
         assertFalse(written)
@@ -140,5 +144,26 @@ class SafeDocumentWriterTest {
         assertTrue(write("fresh"))
         assertEquals("fresh", file(name).readText())
         assertFalse(file(name + SafeDocumentWriter.TEMP_SUFFIX).exists())
+    }
+
+    @Test
+    fun aMissingTemporaryStreamRemovesTheTemporaryFile() {
+        val resolver = mockk<ContentResolver>()
+        every { resolver.openOutputStream(any(), "wt") } returns null
+        val unavailable = mockk<Context> { every { contentResolver } returns resolver }
+        val written =
+            SafeDocumentWriter.write(unavailable, dir(), name, mime) {
+                throw AssertionError("Unexpected output stream")
+            }
+        assertFalse(written)
+        assertTrue(folder.root.list()!!.isEmpty())
+    }
+
+    @Test
+    fun aFailedCopyKeepsTheCompleteTemporaryFile() {
+        // A directory can be found by name but cannot be opened for writing as a file.
+        assertTrue(file(name).mkdir())
+        assertFalse(write("complete backup"))
+        assertEquals("complete backup", file(name + SafeDocumentWriter.TEMP_SUFFIX).readText())
     }
 }

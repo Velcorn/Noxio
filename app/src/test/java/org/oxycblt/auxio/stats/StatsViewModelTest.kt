@@ -21,6 +21,7 @@ package org.oxycblt.auxio.stats
 import android.content.Context
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
+import io.mockk.mockk
 import java.io.OutputStream
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -43,6 +44,8 @@ import org.robolectric.annotation.Config
 class StatsViewModelTest {
     private class FakeRepository : StatsRepository {
         var first: Long? = null
+        var times = emptyList<PlayTime>()
+        var allTime = allTimeReview(emptyList())
         var imported = 0
         var summaries = mutableListOf<LongRange>()
         var item: ItemStats? = null
@@ -63,6 +66,10 @@ class StatsViewModelTest {
         override suspend fun record(event: PlayEvent) = 1L
 
         override suspend fun firstPlayedAt() = first
+
+        override suspend fun playTimes() = times
+
+        override suspend fun allTimeReview(unknownArtist: String) = allTime
 
         override suspend fun updateListened(id: Long, listenedMs: Long) {}
 
@@ -325,5 +332,38 @@ class StatsViewModelTest {
                 "Most played Songs • Week 22 - 2026.csv",
             ) as StatsCsvImport.Parsed.MostPlayed
         assertEquals(22, parsed.period?.number)
+    }
+
+    @Test
+    fun heatmapAndPeriodsIncludeEarlierPlaysAndToday() = runBlocking {
+        val now = System.currentTimeMillis()
+        val earlier = now - 40L * 24 * 60 * 60 * 1000
+        repository.first = earlier
+        repository.times = listOf(PlayTime(earlier, 1000L), PlayTime(now, 3000L))
+        val days = model.heatmap().flatMap { it.days.filterNotNull() }.sortedBy { it.dayMs }
+        assertEquals(listOf(2, 4), days.map { it.level }.filter { it > 0 })
+        val months = model.heatPeriods(StatsPeriod.MONTH)
+        assertEquals(listOf(1000L, 3000L), months.map { it.totalMs }.filter { it > 0 })
+    }
+
+    @Test
+    fun allTimeWrappedLooksUpTheTopArtistByKey() = runBlocking {
+        val artist = RankedItem("Star", null, 2, 5000L, key = "artist-key")
+        repository.allTime = repository.allTime.copy(topArtist = artist, plays = 2)
+        val details = mockk<ItemStats>()
+        repository.item = details
+        val wrapped = model.loadAllTimeWrapped()
+        assertEquals(repository.allTime, wrapped.review)
+        assertEquals(listOf(StatsCategory.ARTISTS to StatsPeriod.ALL), repository.looked)
+        assertEquals(artist.key, repository.itemKey)
+        assertEquals(details, wrapped.topArtist)
+    }
+
+    @Test
+    fun allTimeWrappedSkipsLookupWithoutAnArtist() = runBlocking {
+        val wrapped = model.loadAllTimeWrapped()
+        assertTrue(wrapped.review.isEmpty)
+        assertNull(wrapped.topArtist)
+        assertTrue(repository.looked.isEmpty())
     }
 }
