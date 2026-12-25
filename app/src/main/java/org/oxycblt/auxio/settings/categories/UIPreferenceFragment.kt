@@ -18,6 +18,7 @@
  
 package org.oxycblt.auxio.settings.categories
 
+import android.os.Build
 import androidx.navigation.fragment.findNavController
 import androidx.preference.Preference
 import dagger.hilt.android.AndroidEntryPoint
@@ -28,6 +29,7 @@ import org.oxycblt.auxio.settings.ui.WrappedDialogPreference
 import org.oxycblt.auxio.ui.KeyboardShortcutsDialog
 import org.oxycblt.auxio.ui.LauncherIcon
 import org.oxycblt.auxio.ui.UISettings
+import org.oxycblt.auxio.ui.accent.CoverThemeController
 import org.oxycblt.auxio.util.isNight
 import org.oxycblt.auxio.util.navigateSafe
 import timber.log.Timber as L
@@ -40,6 +42,7 @@ import timber.log.Timber as L
 @AndroidEntryPoint
 class UIPreferenceFragment : BasePreferenceFragment(R.xml.preferences_ui) {
     @Inject lateinit var uiSettings: UISettings
+    @Inject lateinit var coverTheme: CoverThemeController
 
     override fun onOpenDialogPreference(preference: WrappedDialogPreference) {
         if (preference.key == getString(R.string.set_key_home_tabs)) {
@@ -67,6 +70,16 @@ class UIPreferenceFragment : BasePreferenceFragment(R.xml.preferences_ui) {
             getString(R.string.set_key_accent) -> {
                 L.d("Configuring accent setting")
                 preference.summary = getString(uiSettings.accent.name)
+            }
+            getString(R.string.set_key_cover_colors) -> {
+                preference.isVisible = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                preference.onPreferenceChangeListener =
+                    Preference.OnPreferenceChangeListener { _, value ->
+                        uiSettings.coverColors = value as Boolean
+                        coverTheme.onCoverColorsChanged()
+                        requireActivity().recreate()
+                        true
+                    }
             }
             getString(R.string.set_key_keyboard_keys) -> {
                 preference.onPreferenceClickListener = Preference.OnPreferenceClickListener {

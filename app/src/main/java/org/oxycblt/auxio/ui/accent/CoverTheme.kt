@@ -138,6 +138,9 @@ internal constructor(
             return field
         }
 
+    val isActive: Boolean
+        get() = uiSettings.coverColors && bitmap != null
+
     private val changes = MutableStateFlow(0)
     val version: StateFlow<Int> = changes
     private var cover: Cover? = null
@@ -161,14 +164,14 @@ internal constructor(
         if (change.type == QueueChange.Type.SONG) onSong(playbackManager.currentSong)
     }
 
-    // Selecting Cover during playback does not itself trigger a playback callback.
-    fun onAccentChanged() {
+    // Enabling cover colors during playback does not itself trigger a playback callback.
+    fun onCoverColorsChanged() {
         pending?.cancel()
         onSong(playbackManager.currentSong)
     }
 
     internal fun onSong(song: Song?) {
-        if (!uiSettings.accent.isCover) return
+        if (!uiSettings.coverColors) return
         pending?.cancel()
         val key = song?.cover
         // A restored PNG has no known cover key until playback is restored.
@@ -188,7 +191,7 @@ internal constructor(
                         null
                     }
             ensureActive()
-            if (!uiSettings.accent.isCover) return@launch
+            if (!uiSettings.coverColors) return@launch
             cover = key
             if (bitmap === result) return@launch
             store.write(result)
@@ -203,7 +206,7 @@ internal constructor(
 }
 
 fun Activity.applyCoverTheme(controller: CoverThemeController, uiSettings: UISettings) {
-    if (!uiSettings.accent.isCover) return
+    if (!uiSettings.coverColors) return
     val bitmap = controller.bitmap ?: return
     val pixels = IntArray(bitmap.width * bitmap.height)
     bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)

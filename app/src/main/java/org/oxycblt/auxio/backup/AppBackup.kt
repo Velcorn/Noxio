@@ -49,6 +49,7 @@ import org.oxycblt.auxio.stats.StatsBackupWorker
 import org.oxycblt.auxio.stats.StatsCsvImport
 import org.oxycblt.auxio.stats.StatsRepository
 import org.oxycblt.auxio.ui.LauncherIcon
+import org.oxycblt.auxio.ui.migrateCoverAccent
 import timber.log.Timber as L
 
 /**
@@ -361,8 +362,8 @@ internal constructor(
         /** Whether the playlists could not be restored because the library is not loaded. */
         val libraryMissing: Boolean,
         /**
-         * Whether the theme, the black theme or the accent changed. They are applied when the
-         * screen is made, so it has to be made again to show them.
+         * Whether the theme or color settings changed. They are applied when the screen is made, so
+         * it has to be made again to show them.
          */
         val themeChanged: Boolean = false,
     )
@@ -374,7 +375,12 @@ internal constructor(
      */
     suspend fun restore(data: BackupData): Restored {
         val themeKeys =
-            listOf(R.string.set_key_theme, R.string.set_key_black_theme, R.string.set_key_accent)
+            listOf(
+                    R.string.set_key_theme,
+                    R.string.set_key_black_theme,
+                    R.string.set_key_accent,
+                    R.string.set_key_cover_colors,
+                )
                 .map(context::getString)
         val iconKey = context.getString(R.string.set_key_launcher_icon)
         val themeBefore = themeKeys.map { sharedPreferences.all[it] }
@@ -392,6 +398,8 @@ internal constructor(
                     is Set<*> -> putStringSet(key, value as Set<String>)
                 }
             }
+            val accent = data.settings[context.getString(R.string.set_key_accent)] as? Int
+            migrateCoverAccent(context, accent)
         }
         val themeChanged = themeKeys.map { sharedPreferences.all[it] } != themeBefore
         // The launcher icon is a setting of the system too, not only a stored choice.

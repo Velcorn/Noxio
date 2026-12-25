@@ -3,6 +3,12 @@
 Noxio versions follow major.minor.patch: a minor version has new features or changes how the app looks or
 behaves, a patch version only fixes things. Auxio's own history is in its repository.
 
+## v1.40.0
+
+## What's Changed
+- Cover is no longer a color scheme but a switch of its own: Colors from current song, under Settings > Appearance. Pick any color scheme, for example Dracula, and turn the switch on to have the cover of the current song take over. Without a song or a cover, your chosen color scheme comes back (Android 12 and newer)
+- If you used Cover before, the switch is turned on for you and Dracula is the color scheme below it. The same happens when you restore an older backup
+
 ## v1.39.0
 
 ## What's Changed

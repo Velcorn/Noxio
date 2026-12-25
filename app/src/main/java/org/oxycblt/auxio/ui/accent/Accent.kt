@@ -123,9 +123,6 @@ private val accentPrimaryColors =
  * @author Alexander Capehart (OxygenCobalt)
  */
 class Accent private constructor(val index: Int) {
-    val isCover: Boolean
-        get() = index == COVER_INDEX
-
     val isDracula: Boolean
         get() = index == DRACULA_INDEX
 
@@ -154,7 +151,7 @@ class Accent private constructor(val index: Int) {
     companion object {
         // Settings persist these indices independently of picker order.
         const val DYNAMIC_INDEX = 16
-        const val COVER_INDEX = 17
+        const val COVER_INDEX = 17 // Reserved for migration.
         const val DRACULA_INDEX = 18
 
         val DEFAULT = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) DYNAMIC_INDEX else 5
@@ -164,7 +161,6 @@ class Accent private constructor(val index: Int) {
             add(Accent(DRACULA_INDEX))
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 add(Accent(DYNAMIC_INDEX))
-                add(Accent(COVER_INDEX))
             }
         }
 

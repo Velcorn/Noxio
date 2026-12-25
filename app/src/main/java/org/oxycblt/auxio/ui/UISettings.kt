@@ -19,6 +19,7 @@
 package org.oxycblt.auxio.ui
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.edit
@@ -41,6 +42,7 @@ interface UISettings : Settings<UISettings.Listener> {
     val useBlackTheme: Boolean
     /** The current [Accent] (Color Scheme). */
     var accent: Accent
+    var coverColors: Boolean
     /** Whether to round additional UI elements that require album covers to be rounded. */
     val roundMode: Boolean
 
@@ -50,7 +52,7 @@ interface UISettings : Settings<UISettings.Listener> {
     }
 }
 
-class UISettingsImpl @Inject constructor(@ApplicationContext context: Context) :
+class UISettingsImpl @Inject constructor(@ApplicationContext private val context: Context) :
     Settings.Impl<UISettings.Listener>(context), UISettings {
     override val theme: Int
         get() =
@@ -74,12 +76,24 @@ class UISettingsImpl @Inject constructor(@ApplicationContext context: Context) :
             }
         }
 
+    override var coverColors: Boolean
+        get() =
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                sharedPreferences.getBoolean(getString(R.string.set_key_cover_colors), false)
+        set(value) {
+            sharedPreferences.edit { putBoolean(getString(R.string.set_key_cover_colors), value) }
+        }
+
     override val roundMode: Boolean
         get() = true
 
     override fun migrate() {
         // The round mode switch is gone and the wavy seek bar flag of 1.1.2 is not needed anymore.
         sharedPreferences.edit {
+            migrateCoverAccent(
+                context,
+                sharedPreferences.getInt(getString(R.string.set_key_accent), Accent.DEFAULT),
+            )
             remove("auxio_round_covers")
             remove("noxio_wavy_default_on")
         }
@@ -105,4 +119,10 @@ class UISettingsImpl @Inject constructor(@ApplicationContext context: Context) :
     private companion object {
         const val OLD_KEY_ACCENT3 = "auxio_accent"
     }
+}
+
+internal fun SharedPreferences.Editor.migrateCoverAccent(context: Context, accent: Int?) {
+    if (accent != Accent.COVER_INDEX) return
+    putInt(context.getString(R.string.set_key_accent), Accent.DRACULA_INDEX)
+    putBoolean(context.getString(R.string.set_key_cover_colors), true)
 }

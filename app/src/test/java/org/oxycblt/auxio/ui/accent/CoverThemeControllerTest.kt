@@ -31,6 +31,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.oxycblt.auxio.list.adapter.UpdateInstructions
@@ -54,9 +55,8 @@ class CoverThemeControllerTest {
     private val bitmapA = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
     private val bitmapB = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888)
     private val manager = mockk<PlaybackStateManager>(relaxed = true)
-    private var accentIndex = Accent.COVER_INDEX
-    private val settings =
-        mockk<UISettings> { every { accent } answers { Accent.from(accentIndex) } }
+    private var enabled = true
+    private val settings = mockk<UISettings> { every { coverColors } answers { enabled } }
     private val loads = mutableListOf<Song>()
     private val writes = mutableListOf<Bitmap?>()
     private var saved: Bitmap? = null
@@ -131,8 +131,10 @@ class CoverThemeControllerTest {
         val controller = controller()
         controller.onSong(a)
         advance(1000)
+        assertTrue(controller.isActive)
         controller.onSong(song(null))
         advance(1000)
+        assertFalse(controller.isActive)
         assertNull(controller.bitmap)
         assertEquals(listOf(bitmapA, null), writes)
         assertEquals(2, controller.version.value)
@@ -145,6 +147,7 @@ class CoverThemeControllerTest {
         advance(1000)
         controller.onSong(b)
         advance(1000)
+        assertFalse(controller.isActive)
         assertNull(controller.bitmap)
         assertEquals(listOf(bitmapA, null), writes)
         assertEquals(2, controller.version.value)
@@ -162,8 +165,8 @@ class CoverThemeControllerTest {
     }
 
     @Test
-    fun notCoverAccentDoesNothing() {
-        accentIndex = 16
+    fun disabledCoverColorsDoNothing() {
+        enabled = false
         val controller = controller()
         controller.onSong(a)
         advance(2000)
@@ -179,22 +182,23 @@ class CoverThemeControllerTest {
         assertSame(bitmapA, controller.bitmap)
         controller.onSong(null)
         advance(1000)
+        assertFalse(controller.isActive)
         assertNull(controller.bitmap)
         assertNull(writes.single())
     }
 
     @Test
-    fun switchingAccentDuringPlaybackCancelsAndResyncs() {
+    fun switchingCoverColorsDuringPlaybackCancelsAndResyncs() {
         every { manager.currentSong } returns a
         val controller = controller()
         controller.onSong(a)
         advance(500)
-        accentIndex = 16
-        controller.onAccentChanged()
+        enabled = false
+        controller.onCoverColorsChanged()
         advance(1000)
         assertEquals(0, loads.size)
-        accentIndex = Accent.COVER_INDEX
-        controller.onAccentChanged()
+        enabled = true
+        controller.onCoverColorsChanged()
         controller.settleNow()
         dispatcher.scheduler.runCurrent()
         assertSame(bitmapA, writes.single())
@@ -242,18 +246,21 @@ class CoverThemeControllerTest {
     }
 
     @Test
-    fun applyingWithoutCoverAccentOrBitmapLeavesThemeAlone() {
+    fun applyingWithoutCoverColorsOrBitmapLeavesThemeAlone() {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
         activity.theme.setTo(activity.resources.newTheme())
         val surface = com.google.android.material.R.attr.colorSurface
         assertFalse(activity.theme.resolveAttribute(surface, TypedValue(), true))
 
-        activity.applyCoverTheme(controller(), settings)
+        val empty = controller()
+        assertFalse(empty.isActive)
+        activity.applyCoverTheme(empty, settings)
         assertFalse(activity.theme.resolveAttribute(surface, TypedValue(), true))
 
         saved = bitmapA
         val withCover = controller()
-        accentIndex = 16
+        enabled = false
+        assertFalse(withCover.isActive)
         activity.applyCoverTheme(withCover, settings)
         assertFalse(activity.theme.resolveAttribute(surface, TypedValue(), true))
         activity.finish()

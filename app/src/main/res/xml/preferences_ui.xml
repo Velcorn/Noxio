@@ -19,6 +19,12 @@
 
     <SwitchPreferenceCompat
         app:defaultValue="false"
+        app:key="@string/set_key_cover_colors"
+        app:summary="@string/set_cover_colors_desc"
+        app:title="@string/set_cover_colors" />
+
+    <SwitchPreferenceCompat
+        app:defaultValue="false"
         app:key="@string/set_key_black_theme"
         app:summary="@string/set_black_mode_desc"
         app:title="@string/set_black_mode" />

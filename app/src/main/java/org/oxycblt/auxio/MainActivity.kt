@@ -80,9 +80,7 @@ class MainActivity : AppCompatActivity() {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 coverTheme.version.collect { version ->
                     if (
-                        !recreatingForCover &&
-                            version != appliedVersion &&
-                            uiSettings.accent.isCover
+                        !recreatingForCover && version != appliedVersion && uiSettings.coverColors
                     ) {
                         recreatingForCover = true
                         CoverCrossfade.recreate(this@MainActivity)
@@ -96,7 +94,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        if (!uiSettings.accent.isCover) return
+        if (!uiSettings.coverColors) return
         coverTheme.settleNow()
         if (!recreatingForCover && coverTheme.version.value != appliedVersion) {
             recreatingForCover = true
@@ -157,12 +155,13 @@ class MainActivity : AppCompatActivity() {
         AppCompatDelegate.setDefaultNightMode(uiSettings.theme)
         // Apply the color scheme. The black theme requires it's own set of themes since
         // it's not possible to modify the themes at run-time.
+        val useCover = coverTheme.isActive
         if (isNight && uiSettings.useBlackTheme) {
             L.d("Applying black theme [accent ${uiSettings.accent}]")
-            setTheme(uiSettings.accent.blackTheme)
+            setTheme(if (useCover) R.style.Theme_Auxio_Black else uiSettings.accent.blackTheme)
         } else {
             L.d("Applying normal theme [accent ${uiSettings.accent}]")
-            setTheme(uiSettings.accent.theme)
+            setTheme(if (useCover) R.style.Theme_Auxio_App else uiSettings.accent.theme)
         }
         applyCoverTheme(coverTheme, uiSettings)
         appliedVersion = coverTheme.version.value

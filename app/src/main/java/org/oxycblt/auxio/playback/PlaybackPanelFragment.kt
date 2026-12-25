@@ -62,6 +62,7 @@ import org.oxycblt.auxio.playback.ui.swiper.CoverPagerAdapter
 import org.oxycblt.auxio.playback.ui.swiper.UserAwarePagerCallback
 import org.oxycblt.auxio.ui.UISettings
 import org.oxycblt.auxio.ui.ViewBindingFragment
+import org.oxycblt.auxio.ui.accent.CoverThemeController
 import org.oxycblt.auxio.util.collectImmediately
 import org.oxycblt.auxio.util.dampen
 import org.oxycblt.auxio.util.getColorCompat
@@ -87,6 +88,7 @@ class PlaybackPanelFragment :
     StepperOverlay.Listener {
     private val coverPagerAdapter = CoverPagerAdapter(this)
     @Inject lateinit var uiSettings: UISettings
+    @Inject lateinit var coverTheme: CoverThemeController
     private val playbackModel: PlaybackViewModel by activityViewModels()
     private val detailModel: DetailViewModel by activityViewModels()
     private val listModel: ListViewModel by activityViewModels()
@@ -184,7 +186,7 @@ class PlaybackPanelFragment :
         binding.playbackArtist.setOnLongClickListener(openMenu)
         binding.playbackAlbum?.setOnLongClickListener(openMenu)
 
-        if (uiSettings.accent.isCover) {
+        if (coverTheme.isActive) {
             val primary =
                 MaterialColors.getColor(binding.root, androidx.appcompat.R.attr.colorPrimary)
             val onSurface = MaterialColors.getColor(binding.root, MR.attr.colorOnSurface)

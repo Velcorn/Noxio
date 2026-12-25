@@ -458,6 +458,18 @@ class AppBackupTest {
         )
 
     @Test
+    fun restoringLegacyCoverEnablesCoverColorsOverDracula() = runBlocking {
+        val accent = context.getString(R.string.set_key_accent)
+        val colors = context.getString(R.string.set_key_cover_colors)
+        val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+        prefs.edit { putInt(accent, 18) }
+        val backup = backupInto()
+        assertTrue(backup.restore(data(mapOf(accent to 17))).themeChanged)
+        assertEquals(18, prefs.getInt(accent, -1))
+        assertTrue(prefs.getBoolean(colors, false))
+    }
+
+    @Test
     fun restoringADifferentThemeSaysSoThatTheScreenCanBeMadeAgain() = runBlocking {
         clearPreferences()
         val black = context.getString(R.string.set_key_black_theme)

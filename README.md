@@ -65,8 +65,9 @@ timer** and **tag editing**.
 
 ### Layout and look
 
-- **Look:** pure black theme, rounded UI, a wavy seek bar (can be turned off), a **Dracula** color scheme, a **Cover** accent
-  that colors the whole app from the playing song's cover (Android 12+), and a minimal white outline icon next to the default one.
+- **Look:** pure black theme, rounded UI, a wavy seek bar (can be turned off), a **Dracula** color scheme, a switch
+  that colors the whole app from the current song's cover on top of any color scheme (Android 12+), and a minimal
+  white outline icon next to the default one.
   Neither icon has a background layer, so shape-cutting launchers like Kvaesitso leave them whole.
 - **One-handed layout:** icon-only tabs at the bottom with Settings as the last tab, the playing strip above
   them and a floating search button; no back or three-dot buttons, long presses and gestures instead (all in
@@ -111,11 +112,11 @@ widgets, completely private and offline. Progress and device issues that need in
 
 ## Screenshots
 
-Black theme with the Cover accent on a Pixel 9 sized emulator, with an example library and a made up listening history.
+Black theme with colors from the current song on a Pixel 9 sized emulator, with an example library and a made up listening history.
 
 <table>
 <tr><td align="center" width="20%"><img src="docs/screenshots/08-sleep-timer.png" alt="Sleep timer"><br><sub>Sleep timer</sub></td><td align="center" width="20%"><img src="docs/screenshots/02-player.png" alt="Now playing"><br><sub>Now playing</sub></td><td align="center" width="20%"><img src="docs/screenshots/01-home.png" alt="Home"><br><sub>Home</sub></td><td align="center" width="20%"><img src="docs/screenshots/03-queue.png" alt="Queue"><br><sub>Queue</sub></td><td align="center" width="20%"><img src="docs/screenshots/04-album.png" alt="Album"><br><sub>Album</sub></td></tr>
-<tr><td align="center" width="20%"><img src="docs/screenshots/19-cover-album.png" alt="Cover accent: another album"><br><sub>Cover accent: another album</sub></td><td align="center" width="20%"><img src="docs/screenshots/20-cover-player.png" alt="Cover accent: player"><br><sub>Cover accent: player</sub></td><td align="center" width="20%"><img src="docs/screenshots/16-color-schemes.png" alt="Color schemes"><br><sub>Color schemes</sub></td><td align="center" width="20%"><img src="docs/screenshots/17-dracula-home.png" alt="Dracula: home"><br><sub>Dracula: home</sub></td><td align="center" width="20%"><img src="docs/screenshots/18-dracula-player.png" alt="Dracula: player"><br><sub>Dracula: player</sub></td></tr>
+<tr><td align="center" width="20%"><img src="docs/screenshots/19-cover-album.png" alt="Song colors: another album"><br><sub>Song colors: another album</sub></td><td align="center" width="20%"><img src="docs/screenshots/20-cover-player.png" alt="Song colors: player"><br><sub>Song colors: player</sub></td><td align="center" width="20%"><img src="docs/screenshots/16-color-schemes.png" alt="Color schemes"><br><sub>Color schemes</sub></td><td align="center" width="20%"><img src="docs/screenshots/17-dracula-home.png" alt="Dracula: home"><br><sub>Dracula: home</sub></td><td align="center" width="20%"><img src="docs/screenshots/18-dracula-player.png" alt="Dracula: player"><br><sub>Dracula: player</sub></td></tr>
 <tr><td align="center" width="20%"><img src="docs/screenshots/10-search.png" alt="Search"><br><sub>Search</sub></td><td align="center" width="20%"><img src="docs/screenshots/09-backup.png" alt="Backup"><br><sub>Backup</sub></td><td align="center" width="20%"><img src="docs/screenshots/05-stats.png" alt="Stats"><br><sub>Stats</sub></td><td align="center" width="20%"><img src="docs/screenshots/06-stats-item.png" alt="Song stats"><br><sub>Song stats</sub></td><td align="center" width="20%"><img src="docs/screenshots/07-share-card.png" alt="Share card"><br><sub>Share card</sub></td></tr>
 <tr><td align="center" width="20%"><img src="docs/screenshots/11-review-year-clock.png" alt="Yearly review: clock"><br><sub>Yearly review: clock</sub></td><td align="center" width="20%"><img src="docs/screenshots/12-review-year-summary.png" alt="Yearly review: summary"><br><sub>Yearly review: summary</sub></td><td align="center" width="20%"><img src="docs/screenshots/13-review-all-time.png" alt="All-time review"><br><sub>All-time review</sub></td><td align="center" width="20%"><img src="docs/screenshots/14-review-all-time-years.png" alt="All-time review: years"><br><sub>All-time review: years</sub></td><td align="center" width="20%"><img src="docs/screenshots/15-review-all-time-summary.png" alt="All-time review: summary"><br><sub>All-time review: summary</sub></td></tr>
 </table>

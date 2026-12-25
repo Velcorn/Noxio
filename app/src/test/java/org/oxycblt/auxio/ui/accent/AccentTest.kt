@@ -18,12 +18,17 @@
  
 package org.oxycblt.auxio.ui.accent
 
+import android.content.Context
+import androidx.core.content.edit
+import androidx.preference.PreferenceManager
+import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.oxycblt.auxio.R
+import org.oxycblt.auxio.ui.UISettingsImpl
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
@@ -31,18 +36,12 @@ import org.robolectric.annotation.Config
 class AccentTest {
     @Test
     @Config(sdk = [31])
-    fun coverIsLastAndUsesDynamicTheme() {
-        assertEquals((0..15).toList() + 18 + 16 + 17, Accent.available.map { it.index })
+    fun dynamicFollowsDracula() {
+        assertEquals((0..15).toList() + 18 + 16, Accent.available.map { it.index })
         assertEquals(16, Accent.DEFAULT)
         assertEquals(16, Accent.from(16).index)
-        val cover = Accent.from(17)
-        assertEquals(17, cover.index)
-        assertTrue(cover.isCover)
-        assertEquals(R.style.Theme_Auxio_App, cover.theme)
-        assertEquals(R.style.Theme_Auxio_Black, cover.blackTheme)
-        assertEquals(R.string.clr_cover, cover.name)
-        assertFalse(Accent.from(16).isCover)
-        assertFalse(cover.isDracula)
+        assertEquals(16, Accent.from(17).index)
+        assertFalse(Accent.from(16).isDracula)
 
         val dracula = Accent.from(18)
         assertEquals(18, dracula.index)
@@ -63,5 +62,42 @@ class AccentTest {
         assertEquals(18, Accent.from(18).index)
         assertEquals(5, Accent.from(19).index)
         assertEquals(5, Accent.from(-1).index)
+    }
+
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val prefs = PreferenceManager.getDefaultSharedPreferences(context)
+
+    @Test
+    @Config(sdk = [31])
+    fun legacyCoverMigratesOnceAndChoosingAnotherAccentKeepsCoverColors() {
+        prefs.edit { putInt(context.getString(R.string.set_key_accent), 17) }
+        val settings = UISettingsImpl(context)
+        settings.migrate()
+        assertTrue(settings.accent.isDracula)
+        assertTrue(settings.coverColors)
+        settings.accent = Accent.from(4)
+        settings.migrate()
+        assertEquals(4, settings.accent.index)
+        assertTrue(settings.coverColors)
+    }
+
+    @Test
+    @Config(sdk = [31])
+    fun otherAccentsKeepCoverColorsOff() {
+        val settings = UISettingsImpl(context)
+        for (accent in Accent.available) {
+            settings.accent = accent
+            settings.migrate()
+            assertEquals(accent, settings.accent)
+            assertFalse(settings.coverColors)
+        }
+    }
+
+    @Test
+    @Config(sdk = [30])
+    fun coverColorsDisabledBeforeS() {
+        val settings = UISettingsImpl(context)
+        settings.coverColors = true
+        assertFalse(settings.coverColors)
     }
 }

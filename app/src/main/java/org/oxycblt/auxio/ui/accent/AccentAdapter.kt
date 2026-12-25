@@ -122,14 +122,13 @@ class AccentViewHolder private constructor(private val binding: ItemAccentBindin
             setIconResource(
                 when {
                     isSelected -> R.drawable.ic_check_24
-                    accent.isCover -> R.drawable.ic_album_24
                     accent.isDracula -> R.drawable.ic_dot_24
                     else -> R.drawable.ic_check_24
                 },
             )
             iconTint =
                 when {
-                    isSelected || accent.isCover -> context.getAttrColorCompat(MR.attr.colorSurface)
+                    isSelected -> context.getAttrColorCompat(MR.attr.colorSurface)
                     accent.isDracula -> context.getColorCompat(R.color.dracula_tertiary)
                     else -> context.getColorCompat(SR.color.transparent)
                 }
