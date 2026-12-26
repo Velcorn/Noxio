@@ -3,6 +3,12 @@
 Noxio versions follow major.minor.patch: a minor version has new features or changes how the app looks or
 behaves, a patch version only fixes things. Auxio's own history is in its repository.
 
+## v1.43.0
+
+## What's Changed
+- Colors from current song: red and pink covers now give real reds and pinks instead of brown
+- In dark mode, yellow covers give gold instead of olive, and the play button no longer turns almost white on very light covers
+
 ## v1.42.0
 
 ## What's Changed

@@ -224,7 +224,7 @@ fun Activity.applyCoverTheme(controller: CoverThemeController, uiSettings: UISet
     val pixels = IntArray(bitmap.width * bitmap.height)
     bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
     val options = DynamicColorsOptions.Builder().setThemeOverlay(R.style.ThemeOverlay_Auxio_Cover)
-    options.setContentBasedSource(coverSeed(pixels))
+    options.setContentBasedSource(coverSeed(pixels, isNight))
     DynamicColors.applyToActivityIfAvailable(this, options.build())
     // Material's colors replace the surfaces too; the black theme wants its own back.
     if (isNight && uiSettings.useBlackTheme) {

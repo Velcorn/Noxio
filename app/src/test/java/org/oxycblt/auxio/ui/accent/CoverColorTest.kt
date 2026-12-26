@@ -29,28 +29,58 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
+@SuppressLint("RestrictedApi")
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class CoverColorTest {
+    private fun seed(color: Int, dark: Boolean) = coverSeed(IntArray(100) { color }, dark)
+
     @Test
     fun greyCoverUsesNeutralSeed() {
-        assertEquals(0xFF808080.toInt(), coverSeed(IntArray(100) { Color.GRAY }))
+        assertEquals(0xFF808080.toInt(), seed(Color.GRAY, dark = true))
+        assertEquals(0xFF808080.toInt(), seed(Color.GRAY, dark = false))
+    }
+
+    // HCT round trips can clip to the sRGB gamut.
+    @Test
+    fun redCoverStaysMoreVividInDarkMode() {
+        val original = Hct.fromInt(Color.RED)
+        val dark = Hct.fromInt(seed(Color.RED, dark = true))
+        val light = Hct.fromInt(seed(Color.RED, dark = false))
+        assertTrue(dark.chroma > 70.0)
+        assertEquals(original.hue, dark.hue, 5.0)
+        assertEquals(original.tone, dark.tone, 1.0)
+        assertTrue(light.chroma in 55.0..66.0)
     }
 
     @Test
-    @SuppressLint("RestrictedApi")
-    fun redCoverLimitsChromaAndPreservesHueAndTone() {
-        val original = Hct.fromInt(Color.RED)
-        val seed = Hct.fromInt(coverSeed(IntArray(100) { Color.RED }))
-        assertTrue(seed.chroma <= 49.0)
-        assertEquals(original.hue, seed.hue, 5.0)
-        assertEquals(original.tone, seed.tone, 1.0)
+    fun yellowCoverShiftsToGoldOnlyInDarkMode() {
+        val dark = Hct.fromInt(seed(Color.YELLOW, dark = true))
+        val light = Hct.fromInt(seed(Color.YELLOW, dark = false))
+        assertTrue(dark.hue in 80.0..96.0)
+        assertTrue(dark.tone <= 61.0)
+        assertEquals(Hct.fromInt(Color.YELLOW).hue, light.hue, 5.0)
+    }
+
+    @Test
+    fun blueCoverStillLimitsChromaInDarkMode() {
+        val blue = 0xFF1565FF.toInt()
+        val dark = Hct.fromInt(seed(blue, dark = true))
+        assertTrue(dark.chroma <= 49.0)
+        assertEquals(Hct.fromInt(blue).hue, dark.hue, 5.0)
+    }
+
+    @Test
+    fun lightCyanCoverLimitsToneInDarkMode() {
+        val dark = Hct.fromInt(seed(0xFF00E5FF.toInt(), dark = true))
+        assertTrue(dark.tone <= 61.0)
     }
 
     @Test
     fun mutedCoverKeepsOriginalSeed() {
         val muted = 0xFF7A6A5A.toInt()
-        assertEquals(muted, coverSeed(IntArray(100) { muted }))
+        assertEquals(muted, seed(muted, dark = true))
+        assertEquals(muted, seed(muted, dark = false))
     }
 
     @Test

@@ -25,21 +25,40 @@ import com.google.android.material.color.utilities.QuantizerCelebi
 import com.google.android.material.color.utilities.Score
 import kotlin.math.atan2
 import kotlin.math.hypot
+import kotlin.math.min
 
 internal const val MAX_COVER_CHROMA = 48.0
+private const val MAX_DARK_COVER_TONE = 60.0
 
 @SuppressLint("RestrictedApi")
-internal fun coverSeed(pixels: IntArray): Int {
+internal fun coverSeed(pixels: IntArray, dark: Boolean): Int {
     if (isColorless(pixels)) return 0xFF808080.toInt()
 
     val seed = Score.score(QuantizerCelebi.quantize(pixels, 128))[0]
     val color = Hct.fromInt(seed)
-    return if (color.chroma > MAX_COVER_CHROMA) {
-        Hct.from(color.hue, MAX_COVER_CHROMA, color.tone).toInt()
-    } else {
-        seed
-    }
+    val h = if (color.hue > 330.0) color.hue - 360.0 else color.hue
+    val vivid = ramp(color.chroma, 30.0, 48.0)
+
+    // Secondary containers get about half the seed chroma, so reds turn brown at 48.
+    val boost =
+        vivid * if (dark) band(h, -5.0, 12.0, 114.0, 124.0) else band(h, -5.0, 12.0, 35.0, 55.0)
+    val maxChroma = MAX_COVER_CHROMA + boost * (if (dark) 40.0 else 16.0)
+    val newChroma = min(color.chroma, maxChroma)
+
+    // Dark yellow looks olive, so shift it toward gold.
+    val gold = if (dark) vivid * band(h, 80.0, 95.0, 114.0, 124.0) else 0.0
+    // A very light seed makes Material's dark primary almost white.
+    val newTone = if (dark) min(color.tone, MAX_DARK_COVER_TONE) else color.tone
+    if (gold == 0.0 && newChroma == color.chroma && newTone == color.tone) return seed
+
+    val newHue = (h + (88.0 - h) * gold + 360.0) % 360.0
+    return Hct.from(newHue, newChroma, newTone).toInt()
 }
+
+private fun ramp(x: Double, a: Double, b: Double) = ((x - a) / (b - a)).coerceIn(0.0, 1.0)
+
+private fun band(h: Double, a: Double, b: Double, c: Double, d: Double) =
+    min(ramp(h, a, b), 1.0 - ramp(h, c, d))
 
 /**
  * Material drops hues representing 1% or less of the image and falls back to blue if none survive.
