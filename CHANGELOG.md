@@ -3,6 +3,11 @@
 Noxio versions follow major.minor.patch: a minor version has new features or changes how the app looks or
 behaves, a patch version only fixes things. Auxio's own history is in its repository.
 
+## v1.42.0
+
+## What's Changed
+- Colors from current song: the cover colors now only apply while music plays. When you pause, your chosen color scheme comes back after a second, and the cover colors return when you resume
+
 ## v1.41.0
 
 ## What's New

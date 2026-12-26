@@ -36,6 +36,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.oxycblt.auxio.list.adapter.UpdateInstructions
 import org.oxycblt.auxio.playback.state.PlaybackStateManager
+import org.oxycblt.auxio.playback.state.Progression
 import org.oxycblt.auxio.playback.state.QueueChange
 import org.oxycblt.auxio.ui.UISettings
 import org.oxycblt.musikr.Song
@@ -54,6 +55,7 @@ class CoverThemeControllerTest {
     private val c = song(mockk<Cover>())
     private val bitmapA = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
     private val bitmapB = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888)
+    private var progression = Progression.from(true, true, 0)
     private val manager = mockk<PlaybackStateManager>(relaxed = true)
     private var enabled = true
     private val settings = mockk<UISettings> { every { coverColors } answers { enabled } }
@@ -75,6 +77,7 @@ class CoverThemeControllerTest {
     private fun controller(
         fetch: suspend (Song) -> Bitmap? = { if (it === a) bitmapA else bitmapB },
     ): CoverThemeController {
+        every { manager.progression } answers { progression }
         val source =
             object : CoverBitmaps {
                 override suspend fun load(song: Song): Bitmap? {
@@ -88,6 +91,69 @@ class CoverThemeControllerTest {
     private fun advance(ms: Long) {
         dispatcher.scheduler.advanceTimeBy(ms)
         dispatcher.scheduler.runCurrent()
+    }
+
+    private fun CoverThemeController.progress(playing: Boolean, positionMs: Long = 0) {
+        progression = Progression.from(playing, playing, positionMs)
+        onProgressionChanged(progression)
+    }
+
+    @Test
+    fun pausingClearsCoverAfterOneSecondAndResumingRestoresIt() {
+        every { manager.currentSong } returns a
+        val controller = controller()
+        controller.progress(true)
+        advance(1000)
+        controller.progress(false)
+        advance(999)
+        assertSame(bitmapA, controller.bitmap)
+        advance(1)
+        assertNull(controller.bitmap)
+        controller.progress(true)
+        advance(1000)
+        assertSame(bitmapA, controller.bitmap)
+        assertEquals(listOf(bitmapA, null, bitmapA), writes)
+    }
+
+    @Test
+    fun briefPauseKeepsCoverWithoutReloading() {
+        every { manager.currentSong } returns a
+        val controller = controller()
+        controller.progress(true)
+        advance(1000)
+        controller.progress(false)
+        advance(999)
+        controller.progress(true)
+        advance(1000)
+        assertSame(bitmapA, controller.bitmap)
+        assertEquals(listOf(a), loads)
+        assertEquals(1, controller.version.value)
+        assertSame(bitmapA, writes.single())
+    }
+
+    @Test
+    fun seekDoesNotRestartSettleDelay() {
+        every { manager.currentSong } returns a
+        val controller = controller()
+        controller.progress(true)
+        advance(500)
+        controller.progress(true, positionMs = 30000)
+        advance(500)
+        assertSame(bitmapA, controller.bitmap)
+    }
+
+    @Test
+    fun newPlaybackAndIndexMoveWhilePausedLoadNothing() {
+        progression = Progression.from(false, false, 0)
+        val controller = controller()
+        every { manager.currentSong } returns a
+        controller.onNewPlayback(null, listOf(a, b), 0, false)
+        advance(1000)
+        every { manager.currentSong } returns b
+        controller.onIndexMoved(1)
+        advance(1000)
+        assertTrue(loads.isEmpty())
+        assertNull(controller.bitmap)
     }
 
     @Test

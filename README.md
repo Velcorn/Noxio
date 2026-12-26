@@ -66,8 +66,8 @@ timer** and **tag editing**.
 ### Layout and look
 
 - **Look:** pure black theme, rounded UI, an optional wavy seek bar, a **Dracula** color scheme, accent names
-  on long press, a switch that colors the whole app from the current song's cover on top of any color scheme
-  (Android 12+), and a minimal white outline icon next to the default one.
+  on long press, a switch that colors the whole app from the current song's cover during playback
+  (Android 12+, any color scheme), and a minimal white outline icon next to the default one.
   Neither icon has a background layer, so shape-cutting launchers like Kvaesitso leave them whole.
 - **One-handed layout:** icon-only tabs at the bottom with Settings as the last tab, the playing strip above
   them and a floating search button; no back or three-dot buttons, long presses and gestures instead (all in

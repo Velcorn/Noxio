@@ -47,6 +47,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.oxycblt.auxio.R
 import org.oxycblt.auxio.image.BitmapProvider
 import org.oxycblt.auxio.playback.state.PlaybackStateManager
+import org.oxycblt.auxio.playback.state.Progression
 import org.oxycblt.auxio.playback.state.QueueChange
 import org.oxycblt.auxio.ui.UISettings
 import org.oxycblt.auxio.util.isNight
@@ -143,6 +144,7 @@ internal constructor(
 
     private val changes = MutableStateFlow(0)
     val version: StateFlow<Int> = changes
+    private var playing = false
     private var cover: Cover? = null
     private var pending: Job? = null
     private var settle: CompletableDeferred<Unit>? = null
@@ -156,18 +158,29 @@ internal constructor(
         queue: List<Song>,
         index: Int,
         isShuffled: Boolean,
-    ) = onSong(playbackManager.currentSong)
+    ) = sync()
 
-    override fun onIndexMoved(index: Int) = onSong(playbackManager.currentSong)
+    override fun onIndexMoved(index: Int) = sync()
 
     override fun onQueueChanged(queue: List<Song>, index: Int, change: QueueChange) {
-        if (change.type == QueueChange.Type.SONG) onSong(playbackManager.currentSong)
+        if (change.type == QueueChange.Type.SONG) sync()
+    }
+
+    override fun onProgressionChanged(progression: Progression) {
+        // Seeks and buffering must not restart the settle delay.
+        if (progression.isPlaying == playing) return
+        playing = progression.isPlaying
+        sync()
     }
 
     // Enabling cover colors during playback does not itself trigger a playback callback.
     fun onCoverColorsChanged() {
         pending?.cancel()
-        onSong(playbackManager.currentSong)
+        sync()
+    }
+
+    private fun sync() {
+        onSong(playbackManager.currentSong.takeIf { playbackManager.progression.isPlaying })
     }
 
     internal fun onSong(song: Song?) {

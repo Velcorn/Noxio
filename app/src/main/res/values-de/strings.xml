@@ -41,7 +41,7 @@
     <string name="set_theme_night">Dunkel</string>
     <string name="set_accent">Farbgestaltung</string>
     <string name="set_cover_colors">Farben des aktuellen Titels</string>
-    <string name="set_cover_colors_desc">Passt die App-Farben an das Cover des aktuellen Titels an. Ohne Cover gilt deine gewählte Farbe.</string>
+    <string name="set_cover_colors_desc">Passt die App-Farben an das Cover des aktuellen Titels an, solange er läuft. Sonst gilt deine gewählte Farbe.</string>
     <string name="set_audio">Wiedergabe</string>
     <string name="set_replay_gain_mode">ReplayGain-Strategie</string>
     <string name="lbl_edit_tags">Tags bearbeiten</string>
