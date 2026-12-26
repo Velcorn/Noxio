@@ -18,7 +18,10 @@
  
 package org.oxycblt.auxio.ui.accent
 
+import android.annotation.SuppressLint
 import android.graphics.Color
+import com.google.android.material.color.utilities.Hct
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -29,6 +32,27 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class CoverColorTest {
+    @Test
+    fun greyCoverUsesNeutralSeed() {
+        assertEquals(0xFF808080.toInt(), coverSeed(IntArray(100) { Color.GRAY }))
+    }
+
+    @Test
+    @SuppressLint("RestrictedApi")
+    fun redCoverLimitsChromaAndPreservesHueAndTone() {
+        val original = Hct.fromInt(Color.RED)
+        val seed = Hct.fromInt(coverSeed(IntArray(100) { Color.RED }))
+        assertTrue(seed.chroma <= 49.0)
+        assertEquals(original.hue, seed.hue, 5.0)
+        assertEquals(original.tone, seed.tone, 1.0)
+    }
+
+    @Test
+    fun mutedCoverKeepsOriginalSeed() {
+        val muted = 0xFF7A6A5A.toInt()
+        assertEquals(muted, coverSeed(IntArray(100) { muted }))
+    }
+
     @Test
     fun greyscaleIsColorless() {
         assertTrue(isColorless(intArrayOf(Color.BLACK, Color.WHITE, Color.GRAY)))

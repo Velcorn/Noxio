@@ -20,6 +20,7 @@ package org.oxycblt.auxio.ui.accent
 
 import android.R as SR
 import android.view.ViewGroup
+import androidx.appcompat.widget.TooltipCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.R as MR
 import org.oxycblt.auxio.R
@@ -105,9 +106,15 @@ class AccentViewHolder private constructor(private val binding: ItemAccentBindin
     fun bind(accent: Accent, listener: ClickableListListener<Accent>) {
         listener.bind(accent, this, binding.accent)
         binding.accent.apply {
-            // Add a Tooltip based on the content description so that the purpose of this
-            // button can be clear.
-            contentDescription = context.getString(accent.name)
+            val name = context.getString(accent.name)
+            contentDescription = name
+            TooltipCompat.setTooltipText(this, name)
+            // Keep hover tooltips, but handle long presses after TooltipCompat installs its
+            // listener.
+            setOnLongClickListener {
+                showAccentLabel(name)
+                true
+            }
             backgroundTintList = context.getColorCompat(accent.primary)
         }
     }

@@ -3,6 +3,15 @@
 Noxio versions follow major.minor.patch: a minor version has new features or changes how the app looks or
 behaves, a patch version only fixes things. Auxio's own history is in its repository.
 
+## v1.41.0
+
+## What's New
+- Long-press a color in the color scheme picker to see its name
+
+## What's Changed
+- Colors from current song: very strong cover colors are toned down, so the player buttons and seek bar look calmer
+- Dracula is now the last color scheme in the picker
+
 ## v1.40.0
 
 ## What's Changed

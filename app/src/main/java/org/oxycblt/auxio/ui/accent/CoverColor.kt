@@ -18,9 +18,28 @@
  
 package org.oxycblt.auxio.ui.accent
 
+import android.annotation.SuppressLint
 import androidx.core.graphics.ColorUtils
+import com.google.android.material.color.utilities.Hct
+import com.google.android.material.color.utilities.QuantizerCelebi
+import com.google.android.material.color.utilities.Score
 import kotlin.math.atan2
 import kotlin.math.hypot
+
+internal const val MAX_COVER_CHROMA = 48.0
+
+@SuppressLint("RestrictedApi")
+internal fun coverSeed(pixels: IntArray): Int {
+    if (isColorless(pixels)) return 0xFF808080.toInt()
+
+    val seed = Score.score(QuantizerCelebi.quantize(pixels, 128))[0]
+    val color = Hct.fromInt(seed)
+    return if (color.chroma > MAX_COVER_CHROMA) {
+        Hct.from(color.hue, MAX_COVER_CHROMA, color.tone).toInt()
+    } else {
+        seed
+    }
+}
 
 /**
  * Material drops hues representing 1% or less of the image and falls back to blue if none survive.

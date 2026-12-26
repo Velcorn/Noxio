@@ -158,10 +158,10 @@ class Accent private constructor(val index: Int) {
 
         val available: List<Accent> = buildList {
             for (index in 0 until DYNAMIC_INDEX) add(Accent(index))
-            add(Accent(DRACULA_INDEX))
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 add(Accent(DYNAMIC_INDEX))
             }
+            add(Accent(DRACULA_INDEX))
         }
 
         fun from(index: Int): Accent {
